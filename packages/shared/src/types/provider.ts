@@ -1,17 +1,8 @@
 import { Source } from "../constants";
-import type { ProviderType, AssetType } from "../constants/providers";
+import type { ProviderType, AssetType, FeeKinds } from "../constants/providers";
 
 export interface ProviderFees {
-  kind:
-    | "trading"
-    | "management"
-    | "platform"
-    | "fx"
-    | "custody"
-    | "withdrawal"
-    | "deposit"
-    | "inactivity"
-    | "other";
+  kind: FeeKinds;
   label: string;
   value: string;
   currency?: string;
@@ -39,14 +30,14 @@ export interface HalalScreeningInfo {
 export interface AccountRequirements {
   requirement: string;
   category:
-    | "identity"
-    | "residency"
-    | "tax"
-    | "banking"
-    | "brokerage"
-    | "minimum_deposit"
-    | "documentation"
-    | "other";
+  | "identity"
+  | "residency"
+  | "tax"
+  | "banking"
+  | "brokerage"
+  | "minimum_deposit"
+  | "documentation"
+  | "other";
   mandatory: boolean;
   notes?: string;
   source: Source;
@@ -59,16 +50,27 @@ export interface Provider {
   type: ProviderType;
   countries: string[];
   markets: Market[];
-  assetTypes: AssetType[];
+  assetTypes: {
+    notes?: string;
+    source?: Source;
+    supported: boolean;
+    type: AssetType;
+  }[];
   halalScreening: HalalScreeningInfo;
   fees: ProviderFees[];
-  minimumInvestment?: string;
+  minimumInvestment?: string | null;
   accountRequirements: AccountRequirements[];
   pros: string[];
   cons: string[];
-  websiteUrl?: string;
+  websiteUrl?: string | null;
   disclosureUrl: string;
   isAffiliated: boolean;
   lastReviewedAt: string | Date;
-  status: "published" | "draft" | "archived";
+  status: string; // "draft" | "published" | "archived";
+  reviewStatus: string;
+  reviewWindowDays?: number | null;
+  reviewedAt?: Date | null;
+  reviewedBy?: string | null;
+  createdAt: Date;
+  updatedAt: Date;
 }

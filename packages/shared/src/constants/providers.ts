@@ -1,3 +1,23 @@
+export const FEE_KINDS = [
+  "trading",
+  "management",
+  "platform",
+  "fx",
+  "custody",
+  "withdrawal",
+  "deposit",
+  "inactivity",
+  "trustee",
+  "administration",
+  "sales",
+  "performance",
+  "switching",
+  "transfer",
+  "other",
+] as const;
+
+export type FeeKinds = (typeof FEE_KINDS)[number];
+
 export const PROVIDER_TYPES = [
   "broker",
   "robo_advisor",
@@ -8,13 +28,7 @@ export const PROVIDER_TYPES = [
 export type ProviderType = (typeof PROVIDER_TYPES)[number];
 
 export const ASSET_TYPES = [
-  "stocks",
-  "etfs",
-  "sukuk",
-  "real_estate",
-  "gold",
-  "mutual_funds",
-  "crypto",
+  "managed_portfolio", "other", "stocks", "etfs", "mutual_funds", "sukuk", "crypto", "reits"
 ] as const;
 
 export type AssetType = (typeof ASSET_TYPES)[number];

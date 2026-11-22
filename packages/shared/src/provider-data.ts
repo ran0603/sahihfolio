@@ -1,24 +1,9 @@
 import { z } from "zod";
 import { sourceSchema } from "./schemas/source";
+import { ASSET_TYPES, FEE_KINDS } from "./constants";
 
 export const feeSchema = z.object({
-  kind: z.enum([
-    "trading",
-    "management",
-    "platform",
-    "fx",
-    "custody",
-    "withdrawal",
-    "deposit",
-    "inactivity",
-    "trustee",
-    "administration",
-    "sales",
-    "performance",
-    "switching",
-    "transfer",
-    "other",
-  ]),
+  kind: z.enum(FEE_KINDS),
   label: z.string().min(1),
   value: z.string().min(1), // Keep as string: "0.1%", "USD 1", "Free"
   currency: z.string().length(3).optional(),
@@ -42,16 +27,7 @@ export const marketSchema = z.object({
 });
 
 export const assetTypeSchema = z.object({
-  type: z.enum([
-    "stocks",
-    "etfs",
-    "mutual_funds",
-    "sukuk",
-    "managed_portfolio",
-    "crypto",
-    "reits",
-    "other",
-  ]),
+  type: z.enum(ASSET_TYPES),
   supported: z.boolean(),
   notes: z.string().optional(),
   source: sourceSchema.optional(),
