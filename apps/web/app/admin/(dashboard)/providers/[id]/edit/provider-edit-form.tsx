@@ -290,6 +290,9 @@ export default function ProviderEditForm({
   isBusy,
   disabled,
   availableCountries,
+  submitLabel = "Save changes",
+  busyLabel = "Saving…",
+  cancelLabel = "Back to the list",
 }: {
   provider: Provider;
   data: ProviderFormData;
@@ -298,6 +301,9 @@ export default function ProviderEditForm({
   isBusy?: boolean;
   disabled?: boolean;
   availableCountries: AvailableCountry[];
+  submitLabel?: string;
+  busyLabel?: string;
+  cancelLabel?: string;
 }) {
   const set = <K extends keyof ProviderFormData>(
     key: K,
@@ -891,10 +897,10 @@ export default function ProviderEditForm({
           className="btn btn-primary"
           disabled={disabled || isBusy}
         >
-          {isBusy ? "Saving…" : "Save changes"}
+          {isBusy ? busyLabel : submitLabel}
         </button>
         <Link href="/admin/providers" className="btn btn-ghost">
-          Back to the list
+          {cancelLabel}
         </Link>
       </div>
     </div>

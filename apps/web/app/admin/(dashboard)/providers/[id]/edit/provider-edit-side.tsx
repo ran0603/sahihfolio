@@ -1,4 +1,5 @@
-import { Provider } from "node_modules/@sahihfolio/database/src";
+import { Provider } from "@sahihfolio/database";
+import { Archive, CircleCheck, Undo } from "lucide-react";
 
 export default function ProviderEditSide({
   provider,
@@ -31,83 +32,27 @@ export default function ProviderEditSide({
         </p>
         <ul className="rl">
           <li className="ok">
-            <svg
-              className="ic "
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="12" r="10"></circle>
-              <path d="m9 12 2 2 4-4"></path>
-            </svg>
+            <CircleCheck className="ic" width={18} height={18} />
             <span>
               Reviewed in the last 90 days
               <span className="vh">, done</span>
             </span>
           </li>
           <li className="ok">
-            <svg
-              className="ic "
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="12" r="10"></circle>
-              <path d="m9 12 2 2 4-4"></path>
-            </svg>
+            <CircleCheck className="ic" width={18} height={18} />
             <span>
               A disclosure link<span className="vh">, done</span>
             </span>
           </li>
           <li className="ok">
-            <svg
-              className="ic "
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="12" r="10"></circle>
-              <path d="m9 12 2 2 4-4"></path>
-            </svg>
+            <CircleCheck className="ic" width={18} height={18} />
             <span>
               At least one supported country
               <span className="vh">, done</span>
             </span>
           </li>
           <li className="ok">
-            <svg
-              className="ic "
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="12" r="10"></circle>
-              <path d="m9 12 2 2 4-4"></path>
-            </svg>
+            <CircleCheck className="ic" width={18} height={18} />
             <span>
               A source for the screening claim
               <span className="vh">, done</span>
@@ -121,45 +66,14 @@ export default function ProviderEditSide({
               className="btn btn-secondary btn-sm"
               data-act="ask-draft"
             >
-              <svg
-                className="ic "
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M3 7v6h6"></path>
-                <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"></path>
-              </svg>{" "}
-              Move to draft
+              <Undo className="ic" width={16} height={16} /> Move to draft
             </button>
             <button
               type="button"
               className="btn btn-ghost btn-sm"
               data-act="ask-arc"
             >
-              <svg
-                className="ic "
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <rect width="20" height="5" x="2" y="3" rx="1"></rect>
-                <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"></path>
-                <path d="M10 12h4"></path>
-              </svg>{" "}
-              Archive
+              <Archive className="ic" width={16} height={16} /> Archive
             </button>
           </div>
         </div>

@@ -5,6 +5,8 @@ import { eq } from "drizzle-orm";
 
 import { db, providers, Provider } from "@sahihfolio/database";
 import {
+  ASSET_TYPES,
+  AssetType,
   AuditLogChange,
   FeeKinds,
   ProviderFees,
@@ -35,64 +37,17 @@ export async function getProviders(): Promise<Provider[]> {
   return await db.select().from(providers);
 }
 
-export async function updateProvider(_prev: unknown, formData: FormData) {
-  const user = await requireAdminRole("editor");
+const SLUG_REGEX = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
-  const id = formData.get("id") as string;
-  const parsedId = uuidParamSchema.safeParse({ id });
-
-  if (!parsedId.success) {
-    return {
-      status: "error" as const,
-      errors: { form: ["Invalid provider ID."] },
-    };
-  }
-
-  const [existing] = await db
-    .select()
-    .from(providers)
-    .where(eq(providers.id, parsedId.data.id))
-    .limit(1);
-
-  if (!existing) {
-    return {
-      status: "error" as const,
-      errors: { form: ["Provider not found."] },
-    };
-  }
-
-  if (existing.status === "archived") {
-    return {
-      status: "error" as const,
-      errors: { form: ["Archived providers cannot be edited."] },
-    };
-  }
-
-  const name = (formData.get("name") as string)?.trim();
-  const type = formData.get("type") as string;
+function parseProviderFormData(formData: FormData) {
+  const name = (formData.get("name") as string)?.trim() ?? "";
+  const type = (formData.get("type") as string) ?? "";
+  const slug = (formData.get("slug") as string)?.trim().toLowerCase() ?? "";
   const disclosureUrl = (formData.get("disclosureUrl") as string)?.trim() ?? "";
   const lastReviewedAtRaw = formData.get("lastReviewedAt") as string;
   const minimumInvestment =
     (formData.get("minimumInvestment") as string)?.trim() ?? "";
 
-  // Simple validation
-  const errors: Record<string, string[]> = {};
-
-  if (!name) {
-    errors.name = ["Enter the provider's name."];
-  } else if (name.length > 80) {
-    errors.name = ["Keep the name to 80 characters."];
-  }
-
-  if (!type) {
-    errors.type = ["Choose a type."];
-  }
-
-  if (Object.keys(errors).length > 0) {
-    return { status: "error" as const, errors };
-  }
-
-  // Parse JSON arrays
   let countries: string[] = [];
   let marketNames: string[] = [];
   let assetTypeNames: string[] = [];
@@ -135,7 +90,6 @@ export async function updateProvider(_prev: unknown, formData: FormData) {
     /* empty */
   }
 
-  // Parse halal screening
   const screeningSupported = formData.get("screeningSupported") === "yes";
   const screeningMethodology =
     (formData.get("screeningMethodology") as string)?.trim() ?? "";
@@ -144,7 +98,6 @@ export async function updateProvider(_prev: unknown, formData: FormData) {
   const screeningNotes =
     (formData.get("screeningNotes") as string)?.trim() ?? "";
 
-  // Parse fees from JSON array of FeeValue objects
   let parsedFees: Array<{
     kind: FeeKinds;
     label: string;
@@ -164,7 +117,7 @@ export async function updateProvider(_prev: unknown, formData: FormData) {
     /* empty */
   }
 
-  const simpleFees: ProviderFees[] = parsedFees
+  const fees: ProviderFees[] = parsedFees
     .filter((f) => f.value?.trim().length > 0)
     .map((f) => ({
       kind: f.kind,
@@ -185,17 +138,24 @@ export async function updateProvider(_prev: unknown, formData: FormData) {
       },
     }));
 
-  // Build markets
-  const marketsData = marketNames
+  const markets = marketNames
     .filter((m) => m.trim().length > 0)
-    .map((name) => ({
-      code: name.toUpperCase().replace(/\s+/g, "_"),
-      name: name.trim(),
+    .map((mName) => ({
+      code: mName.toUpperCase().replace(/\s+/g, "_"),
+      name: mName.trim(),
       access: "direct" as const,
     }));
 
-  // Build account requirements
-  const accountRequirementsData = accountRequirementTexts
+  const validAssetTypeSet = new Set<string>(ASSET_TYPES);
+  const assetTypes = assetTypeNames
+    .map((a) => a.trim().toLowerCase())
+    .filter((a): a is AssetType => validAssetTypeSet.has(a))
+    .map((a) => ({
+      type: a,
+      supported: true,
+    }));
+
+  const accountRequirements = accountRequirementTexts
     .filter((r) => r.trim().length > 0)
     .map((r) => ({
       requirement: r.trim(),
@@ -210,7 +170,6 @@ export async function updateProvider(_prev: unknown, formData: FormData) {
       } as Source,
     }));
 
-  // Build halalScreening
   const halalScreening = {
     supported: screeningSupported,
     methodology: screeningMethodology || undefined,
@@ -218,40 +177,199 @@ export async function updateProvider(_prev: unknown, formData: FormData) {
     sourceUrl: screeningSourceUrl || undefined,
   };
 
-  const lastReviewedAt = lastReviewedAtRaw
-    ? new Date(lastReviewedAtRaw)
+  return {
+    name,
+    type,
+    slug,
+    disclosureUrl,
+    lastReviewedAtRaw,
+    minimumInvestment,
+    countries,
+    markets,
+    assetTypes,
+    fees,
+    accountRequirements,
+    halalScreening,
+    pros: pros.filter((p) => p.trim().length > 0),
+    cons: cons.filter((c) => c.trim().length > 0),
+  };
+}
+
+export async function createProvider(_prev: unknown, formData: FormData) {
+  const user = await requireAdminRole("editor");
+  const parsed = parseProviderFormData(formData);
+
+  const errors: Record<string, string[]> = {};
+
+  if (!parsed.name) {
+    errors.name = ["Enter the provider's name."];
+  } else if (parsed.name.length > 80) {
+    errors.name = ["Keep the name to 80 characters."];
+  }
+
+  if (!parsed.type) {
+    errors.type = ["Choose a type."];
+  }
+
+  if (!parsed.slug) {
+    errors.slug = ["Enter a slug."];
+  } else if (!SLUG_REGEX.test(parsed.slug)) {
+    errors.slug = ["Use lowercase letters, numbers and single hyphens."];
+  }
+
+  if (Object.keys(errors).length > 0) {
+    return { status: "error" as const, errors };
+  }
+
+  const [existingSlug] = await db
+    .select({ id: providers.id, name: providers.name })
+    .from(providers)
+    .where(eq(providers.slug, parsed.slug))
+    .limit(1);
+
+  if (existingSlug) {
+    return {
+      status: "error" as const,
+      errors: {
+        slug: [`“${parsed.slug}” is already used by ${existingSlug.name}.`],
+      },
+    };
+  }
+
+  const lastReviewedAt = parsed.lastReviewedAtRaw
+    ? new Date(parsed.lastReviewedAtRaw)
+    : new Date();
+
+  const [created] = await db
+    .insert(providers)
+    .values({
+      name: parsed.name,
+      slug: parsed.slug,
+      type: parsed.type as Provider["type"],
+      disclosureUrl: parsed.disclosureUrl,
+      lastReviewedAt,
+      countries: parsed.countries,
+      markets: parsed.markets,
+      assetTypes: parsed.assetTypes,
+      fees: parsed.fees,
+      accountRequirements: parsed.accountRequirements,
+      halalScreening: parsed.halalScreening,
+      minimumInvestment: parsed.minimumInvestment || null,
+      pros: parsed.pros,
+      cons: parsed.cons,
+      status: "draft",
+      reviewStatus: "draft",
+    })
+    .returning({
+      id: providers.id,
+      name: providers.name,
+      slug: providers.slug,
+    });
+
+  await recordAuditLog({
+    actorId: user.id,
+    action: "created provider",
+    entityType: "provider",
+    entityId: created.id,
+    changedFields: {
+      name: { before: undefined, after: created.name },
+      slug: { before: undefined, after: created.slug },
+    },
+  });
+
+  revalidatePath("/admin/providers");
+
+  return {
+    status: "success" as const,
+    provider: created,
+    message: "Provider created.",
+  };
+}
+
+export async function updateProvider(_prev: unknown, formData: FormData) {
+  const user = await requireAdminRole("editor");
+
+  const id = formData.get("id") as string;
+  const parsedId = uuidParamSchema.safeParse({ id });
+
+  if (!parsedId.success) {
+    return {
+      status: "error" as const,
+      errors: { form: ["Invalid provider ID."] },
+    };
+  }
+
+  const [existing] = await db
+    .select()
+    .from(providers)
+    .where(eq(providers.id, parsedId.data.id))
+    .limit(1);
+
+  if (!existing) {
+    return {
+      status: "error" as const,
+      errors: { form: ["Provider not found."] },
+    };
+  }
+
+  if (existing.status === "archived") {
+    return {
+      status: "error" as const,
+      errors: { form: ["Archived providers cannot be edited."] },
+    };
+  }
+
+  const parsed = parseProviderFormData(formData);
+
+  // Simple validation
+  const errors: Record<string, string[]> = {};
+
+  if (!parsed.name) {
+    errors.name = ["Enter the provider's name."];
+  } else if (parsed.name.length > 80) {
+    errors.name = ["Keep the name to 80 characters."];
+  }
+
+  if (!parsed.type) {
+    errors.type = ["Choose a type."];
+  }
+
+  if (Object.keys(errors).length > 0) {
+    return { status: "error" as const, errors };
+  }
+
+  const lastReviewedAt = parsed.lastReviewedAtRaw
+    ? new Date(parsed.lastReviewedAtRaw)
     : existing.lastReviewedAt;
 
   const updateData: Partial<Provider> = {
-    name,
-    type: type as Provider["type"],
-    disclosureUrl,
+    name: parsed.name,
+    type: parsed.type as Provider["type"],
+    disclosureUrl: parsed.disclosureUrl,
     lastReviewedAt,
-    countries,
-    markets: marketsData,
-    fees: simpleFees,
-    accountRequirements: accountRequirementsData,
-    halalScreening,
-    minimumInvestment: minimumInvestment || undefined,
-    pros: pros.filter((p) => p.trim().length > 0),
-    cons: cons.filter((c) => c.trim().length > 0),
+    countries: parsed.countries,
+    markets: parsed.markets,
+    assetTypes: parsed.assetTypes,
+    fees: parsed.fees,
+    accountRequirements: parsed.accountRequirements,
+    halalScreening: parsed.halalScreening,
+    minimumInvestment: parsed.minimumInvestment || undefined,
+    pros: parsed.pros,
+    cons: parsed.cons,
     updatedAt: new Date(),
   };
 
   // Keep slug only editable while draft
-  if (existing.status === "draft") {
-    const slug = (formData.get("slug") as string)?.trim();
-    if (slug) {
-      updateData.slug = slug;
-    }
+  if (existing.status === "draft" && parsed.slug) {
+    updateData.slug = parsed.slug;
   }
 
   // Determine changed fields for audit log
   const changedFields: Record<string, AuditLogChange> = {};
-  if (existing.name !== name)
-    changedFields.name = { before: existing.name, after: name };
-  if (existing.type !== type)
-    changedFields.type = { before: existing.type, after: type };
+  if (existing.name !== parsed.name)
+    changedFields.name = { before: existing.name, after: parsed.name };
+  if (existing.type !== parsed.type)
+    changedFields.type = { before: existing.type, after: parsed.type };
 
   await db
     .update(providers)
