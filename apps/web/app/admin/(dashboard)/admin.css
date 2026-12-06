@@ -3684,6 +3684,54 @@ li.no {
   justify-self: start
 }
 
+.cgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 8px
+}
+
+.cgi {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  min-height: 44px;
+  cursor: pointer;
+  font-size: 14px
+}
+
+.cgi input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--acc);
+  flex: none
+}
+
+.cgi:has(input:checked) {
+  border-color: var(--acc);
+  box-shadow: inset 0 0 0 1px var(--acc);
+  background: color-mix(in srgb, var(--acc) 8%, transparent)
+}
+
+.cgi:has(input:focus-visible) {
+  outline: 2px solid var(--acc);
+  outline-offset: 2px
+}
+
+.cgi small {
+  color: var(--muted);
+  font-size: 12px;
+  margin-left: auto
+}
+
+.sub2 {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0
+}
+
 .nw {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 300px;

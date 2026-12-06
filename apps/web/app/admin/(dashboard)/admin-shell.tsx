@@ -15,6 +15,7 @@ import {
   LogOut,
   Search,
   Globe,
+  BuildingComplex,
 } from "lucide-react";
 import { useState } from "react";
 import Link from "next/link";
@@ -42,6 +43,11 @@ const menuItems = [
     title: "Countries",
     href: "/admin/countries",
     icon: <Globe className="ic" width="20" height="20" />,
+  },
+  {
+    title: "Providers",
+    href: "/admin/providers",
+    icon: <BuildingComplex className="ic" width="20" height="20" />,
   },
   {
     title: "Methodologies",

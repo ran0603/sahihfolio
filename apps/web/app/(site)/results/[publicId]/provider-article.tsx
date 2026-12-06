@@ -82,7 +82,7 @@ export function ProviderArticle({
           <dt>Asset types</dt>
           <dd>
             {match.provider.assetTypes
-              .map((a) => getProductInterestLabel(a))
+              .map((a) => getProductInterestLabel(a.type))
               .join(", ") || "N/A"}
           </dd>
         </div>

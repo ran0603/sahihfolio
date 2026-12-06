@@ -14,11 +14,13 @@ import {
   Archive,
   Send,
   Loader2,
+  Download,
 } from "lucide-react";
 import { Country } from "@sahihfolio/database";
 import { useState, useTransition, useMemo } from "react";
 import { statusOptions } from "../constants";
 import { calculateDaysSince, getDateString } from "src/lib/date-utils";
+import { toCsvString, triggerDownload } from "src/lib/export-utils";
 import Link from "next/link";
 import {
   publishCountry,
@@ -98,6 +100,74 @@ export default function CountriesContent({
   const resetFilters = () => {
     setFilterValues(initialFilters);
     setPagination((prev) => ({ ...prev, page: 1 }));
+  };
+
+  const handleExport = (format: "csv" | "json") => {
+    if (filteredCountries.length === 0) {
+      showToast(
+        "warning",
+        "Nothing to export",
+        "No countries match the current filters.",
+      );
+      return;
+    }
+
+    const dateStamp = new Date().toISOString().slice(0, 10);
+
+    if (format === "json") {
+      triggerDownload(
+        JSON.stringify(filteredCountries, null, 2),
+        `countries-${dateStamp}.json`,
+        "application/json;charset=utf-8",
+      );
+      showToast(
+        "success",
+        "Exported JSON",
+        `Downloaded ${filteredCountries.length} ${filteredCountries.length === 1 ? "country" : "countries"}.`,
+      );
+      return;
+    }
+
+    const headers = [
+      "id",
+      "code",
+      "name",
+      "currency",
+      "status",
+      "totalProviders",
+      "regulatoryNotesCount",
+      "restrictionsCount",
+      "sourceUrls",
+      "lastReviewedAt",
+      "createdAt",
+      "updatedAt",
+    ];
+
+    const rows = filteredCountries.map((c) => [
+      c.id,
+      c.code,
+      c.name,
+      c.currency,
+      c.status,
+      c.totalProviders ?? 0,
+      (c.regulatoryNotes ?? []).length,
+      (c.restrictions ?? []).length,
+      (c.sourceUrls ?? []).join("; "),
+      c.lastReviewedAt ? new Date(c.lastReviewedAt).toISOString() : "",
+      c.createdAt ? new Date(c.createdAt).toISOString() : "",
+      c.updatedAt ? new Date(c.updatedAt).toISOString() : "",
+    ]);
+
+    triggerDownload(
+      toCsvString(headers, rows),
+      `countries-${dateStamp}.csv`,
+      "text/csv;charset=utf-8",
+    );
+    showToast(
+      "success",
+      "Exported CSV",
+      `Downloaded ${filteredCountries.length} ${filteredCountries.length === 1 ? "country" : "countries"}.`,
+    );
   };
 
   // Filtering & Sorting
@@ -332,6 +402,36 @@ export default function CountriesContent({
               <Plus className="ic" width={18} height={18} strokeWidth={1.5} />
               Add country
             </Link>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              data-act="export-csv"
+              disabled={filteredCountries.length === 0}
+              onClick={() => handleExport("csv")}
+            >
+              <Download
+                className="ic"
+                width={18}
+                height={18}
+                strokeWidth={1.5}
+              />
+              Export CSV
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              data-act="export-json"
+              disabled={filteredCountries.length === 0}
+              onClick={() => handleExport("json")}
+            >
+              <Download
+                className="ic"
+                width={18}
+                height={18}
+                strokeWidth={1.5}
+              />
+              Export JSON
+            </button>
           </div>
         </div>
       </section>
