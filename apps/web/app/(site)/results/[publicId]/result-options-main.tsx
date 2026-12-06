@@ -238,7 +238,7 @@ export default function ResultOptionsMain({
                 {matches.map((match) => (
                   <td key={"asset-types-" + match.provider.slug}>
                     {match.provider.assetTypes
-                      .map((a) => getProductInterestLabel(a))
+                      .map((a) => getProductInterestLabel(a.type))
                       .join(", ") || "N/A"}
                   </td>
                 ))}

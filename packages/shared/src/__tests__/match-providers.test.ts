@@ -22,7 +22,7 @@ const malaysia: CountryProfile = {
 
 function makeProvider(overrides: Partial<Provider> = {}): Provider {
   return {
-    id: "provider_1",
+    id: crypto.randomUUID(),
     name: "Example Broker",
     slug: "example-broker",
     type: "broker",
@@ -36,7 +36,16 @@ function makeProvider(overrides: Partial<Provider> = {}): Provider {
         access: "direct",
       },
     ],
-    assetTypes: ["stocks", "etfs"],
+    assetTypes: [
+      {
+        supported: true,
+        type: "stocks",
+      },
+      {
+        supported: true,
+        type: "etfs",
+      },
+    ],
     halalScreening: {
       supported: true,
       methodology: "AAOIFI-aligned",
@@ -69,6 +78,9 @@ function makeProvider(overrides: Partial<Provider> = {}): Provider {
     isAffiliated: false,
     lastReviewedAt: new Date("2026-10-01T00:00:00Z"),
     status: "published",
+    reviewStatus: "reviewed",
+    createdAt: new Date("2026-10-01T00:00:00Z"),
+    updatedAt: new Date("2026-10-01T00:00:00Z"),
     ...overrides,
   };
 }
@@ -112,8 +124,14 @@ describe("matchProviders", () => {
     const output = matchProviders(
       baseInput,
       [
-        makeProvider({ id: "etf", assetTypes: ["etfs"] }),
-        makeProvider({ id: "stock_only", assetTypes: ["stocks"] }),
+        makeProvider({
+          id: "etf",
+          assetTypes: [{ type: "etfs", supported: true }],
+        }),
+        makeProvider({
+          id: "stock_only",
+          assetTypes: [{ type: "stocks", supported: true }],
+        }),
       ],
       malaysia,
     );

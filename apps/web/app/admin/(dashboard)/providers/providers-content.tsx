@@ -17,7 +17,7 @@ import {
   Download,
   Building,
 } from "lucide-react";
-import { ProviderRow } from "@sahihfolio/database";
+import { Provider } from "@sahihfolio/database";
 import { useState, useTransition, useMemo } from "react";
 import { statusOptions } from "../constants";
 import { calculateDaysSince, getDateString } from "src/lib/date-utils";
@@ -76,7 +76,7 @@ const initialFilters = {
   screening: "all",
 };
 
-function getPublishBlockers(provider: ProviderRow): string[] {
+function getPublishBlockers(provider: Provider): string[] {
   const blockers: string[] = [];
   if (!provider.reviewedAt || !provider.reviewedBy) {
     blockers.push("Record a review date and reviewer.");
@@ -100,7 +100,7 @@ function getPublishBlockers(provider: ProviderRow): string[] {
 export default function ProvidersContent({
   providers: initialProviders,
 }: {
-  providers: ProviderRow[];
+  providers: Provider[];
 }) {
   const [providers, setProviders] = useState(initialProviders);
   const [filterValues, setFilterValues] = useState(initialFilters);
@@ -276,7 +276,7 @@ export default function ProvidersContent({
   }, [filterValues]);
 
   // Action Handlers
-  const handlePublish = (provider: ProviderRow) => {
+  const handlePublish = (provider: Provider) => {
     startTransition(async () => {
       const res = await publishProvider(provider.id);
       if (res.status === "success") {
@@ -297,7 +297,7 @@ export default function ProvidersContent({
     });
   };
 
-  const handleUnpublish = (provider: ProviderRow) => {
+  const handleUnpublish = (provider: Provider) => {
     startTransition(async () => {
       const res = await unpublishProvider(provider.id);
       if (res.status === "success") {
@@ -318,7 +318,7 @@ export default function ProvidersContent({
     });
   };
 
-  const handleArchive = (provider: ProviderRow) => {
+  const handleArchive = (provider: Provider) => {
     startTransition(async () => {
       const res = await archiveProvider(provider.id);
       if (res.status === "success") {
@@ -339,7 +339,7 @@ export default function ProvidersContent({
     });
   };
 
-  const handleRestore = (provider: ProviderRow) => {
+  const handleRestore = (provider: Provider) => {
     startTransition(async () => {
       const res = await unarchiveProvider(provider.id);
       if (res.status === "success") {

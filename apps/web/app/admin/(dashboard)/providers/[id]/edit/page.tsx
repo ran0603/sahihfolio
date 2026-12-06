@@ -1,10 +1,11 @@
-import { Globe } from "lucide-react";
+import { Building } from "lucide-react";
 import { findProvider } from "@/lib/providers/actions";
 import Link from "next/link";
 import { Suspense } from "react";
 import ProviderEditLoadingPage from "./provider-edit-loading-page";
 import ProviderEditContent from "./provider-edit-content";
-import type { Provider } from "@sahihfolio/shared";
+import { db } from "@sahihfolio/database";
+import { countries } from "@sahihfolio/database";
 
 export default async function EditProviderPage({
   params,
@@ -13,13 +14,12 @@ export default async function EditProviderPage({
 }) {
   const { id } = await params;
   const provider = await findProvider(id);
-  console.log(provider);
 
   if (!provider) {
     return (
       <div data-m="notfound" className="state-c">
         <div className="big">
-          <Globe className="ic" width={30} height={30} />
+          <Building className="ic" width={30} height={30} />
         </div>
         <h1 tabIndex={-1}>Provider not found</h1>
         <p>It may have been removed, or the link is wrong.</p>
@@ -37,9 +37,22 @@ export default async function EditProviderPage({
     );
   }
 
+  // Fetch available countries for the country checkboxes
+  const availableCountries = await db
+    .select({
+      code: countries.code,
+      name: countries.name,
+      status: countries.status,
+    })
+    .from(countries)
+    .orderBy(countries.name);
+
   return (
     <Suspense fallback={<ProviderEditLoadingPage />}>
-      <ProviderEditContent provider={provider as Provider} />
+      <ProviderEditContent
+        provider={provider}
+        availableCountries={availableCountries}
+      />
     </Suspense>
   );
 }

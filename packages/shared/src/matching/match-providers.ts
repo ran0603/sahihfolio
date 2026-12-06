@@ -33,7 +33,9 @@ function supportsProductInterest(
     return true;
   }
 
-  return provider.assetTypes.includes(productInterest);
+  return provider.assetTypes.some(
+    (assetType) => assetType.supported && assetType.type === productInterest,
+  );
 }
 
 function hasFeeTransparency(provider: Provider): boolean {

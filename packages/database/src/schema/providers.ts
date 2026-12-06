@@ -95,5 +95,5 @@ export const providers = pgTable(
   ],
 );
 
-export type ProviderRow = typeof providers.$inferSelect;
-export type NewProviderRow = typeof providers.$inferInsert;
+export type Provider = typeof providers.$inferSelect;
+export type NewProvider = typeof providers.$inferInsert;

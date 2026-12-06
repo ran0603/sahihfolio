@@ -30,14 +30,14 @@ export interface HalalScreeningInfo {
 export interface AccountRequirements {
   requirement: string;
   category:
-  | "identity"
-  | "residency"
-  | "tax"
-  | "banking"
-  | "brokerage"
-  | "minimum_deposit"
-  | "documentation"
-  | "other";
+    | "identity"
+    | "residency"
+    | "tax"
+    | "banking"
+    | "brokerage"
+    | "minimum_deposit"
+    | "documentation"
+    | "other";
   mandatory: boolean;
   notes?: string;
   source: Source;

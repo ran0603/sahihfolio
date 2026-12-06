@@ -28,7 +28,16 @@ export const PROVIDER_TYPES = [
 export type ProviderType = (typeof PROVIDER_TYPES)[number];
 
 export const ASSET_TYPES = [
-  "managed_portfolio", "other", "stocks", "etfs", "mutual_funds", "sukuk", "crypto", "reits"
+  "managed_portfolio",
+  "other",
+  "stocks",
+  "etfs",
+  "gold",
+  "mutual_funds",
+  "real_estate",
+  "sukuk",
+  "crypto",
+  "reits",
 ] as const;
 
 export type AssetType = (typeof ASSET_TYPES)[number];
