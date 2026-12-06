@@ -21,6 +21,7 @@ import { Provider } from "@sahihfolio/database";
 import { useState, useTransition, useMemo } from "react";
 import { statusOptions } from "../constants";
 import { calculateDaysSince, getDateString } from "src/lib/date-utils";
+import { toCsvString, triggerDownload } from "src/lib/export-utils";
 import Link from "next/link";
 import {
   publishProvider,
@@ -147,6 +148,91 @@ export default function ProvidersContent({
   const resetFilters = () => {
     setFilterValues(initialFilters);
     setPagination((prev) => ({ ...prev, page: 1 }));
+  };
+
+  const handleExport = (format: "csv" | "json") => {
+    if (filteredProviders.length === 0) {
+      showToast(
+        "warning",
+        "Nothing to export",
+        "No providers match the current filters.",
+      );
+      return;
+    }
+
+    const dateStamp = new Date().toISOString().slice(0, 10);
+
+    if (format === "json") {
+      triggerDownload(
+        JSON.stringify(filteredProviders, null, 2),
+        `providers-${dateStamp}.json`,
+        "application/json;charset=utf-8",
+      );
+      showToast(
+        "success",
+        "Exported JSON",
+        `Downloaded ${filteredProviders.length} ${filteredProviders.length === 1 ? "provider" : "providers"}.`,
+      );
+      return;
+    }
+
+    const headers = [
+      "id",
+      "name",
+      "slug",
+      "type",
+      "status",
+      "reviewStatus",
+      "countries",
+      "markets",
+      "assetTypes",
+      "halalScreeningSupported",
+      "halalScreeningSourceUrl",
+      "feesCount",
+      "minimumInvestment",
+      "disclosureUrl",
+      "websiteUrl",
+      "isAffiliated",
+      "lastReviewedAt",
+      "createdAt",
+      "updatedAt",
+    ];
+
+    const rows = filteredProviders.map((p) => [
+      p.id,
+      p.name,
+      p.slug,
+      p.type,
+      p.status,
+      p.reviewStatus,
+      (p.countries ?? []).join("; "),
+      (p.markets ?? []).map((m) => m.name).join("; "),
+      (p.assetTypes ?? [])
+        .filter((a) => a.supported)
+        .map((a) => a.type)
+        .join("; "),
+      p.halalScreening?.supported ?? false,
+      p.halalScreening?.sourceUrl ?? "",
+      (p.fees ?? []).length,
+      p.minimumInvestment ?? "",
+      p.disclosureUrl ?? "",
+      p.websiteUrl ?? "",
+      p.isAffiliated ?? false,
+      p.lastReviewedAt ? new Date(p.lastReviewedAt).toISOString() : "",
+      p.createdAt ? new Date(p.createdAt).toISOString() : "",
+      p.updatedAt ? new Date(p.updatedAt).toISOString() : "",
+    ]);
+
+    triggerDownload(
+      toCsvString(headers, rows),
+      `providers-${dateStamp}.csv`,
+      "text/csv;charset=utf-8",
+    );
+    showToast(
+      "success",
+      "Exported CSV",
+      `Downloaded ${filteredProviders.length} ${filteredProviders.length === 1 ? "provider" : "providers"}.`,
+    );
   };
 
   // Filtering & Sorting
@@ -422,14 +508,9 @@ export default function ProvidersContent({
             <button
               type="button"
               className="btn btn-secondary btn-sm"
-              data-act="export"
-              onClick={() =>
-                showToast(
-                  "info",
-                  "Export coming soon",
-                  "This feature is not yet available.",
-                )
-              }
+              data-act="export-csv"
+              disabled={filteredProviders.length === 0}
+              onClick={() => handleExport("csv")}
             >
               <Download
                 className="ic"
@@ -437,7 +518,22 @@ export default function ProvidersContent({
                 height={18}
                 strokeWidth={1.5}
               />
-              Export
+              Export CSV
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              data-act="export-json"
+              disabled={filteredProviders.length === 0}
+              onClick={() => handleExport("json")}
+            >
+              <Download
+                className="ic"
+                width={18}
+                height={18}
+                strokeWidth={1.5}
+              />
+              Export JSON
             </button>
           </div>
         </div>

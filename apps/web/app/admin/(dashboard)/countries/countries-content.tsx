@@ -20,6 +20,7 @@ import { Country } from "@sahihfolio/database";
 import { useState, useTransition, useMemo } from "react";
 import { statusOptions } from "../constants";
 import { calculateDaysSince, getDateString } from "src/lib/date-utils";
+import { toCsvString, triggerDownload } from "src/lib/export-utils";
 import Link from "next/link";
 import {
   publishCountry,
@@ -101,29 +102,13 @@ export default function CountriesContent({
     setPagination((prev) => ({ ...prev, page: 1 }));
   };
 
-  const triggerDownload = (content: string, filename: string, mimeType: string) => {
-    const blob = new Blob([content], { type: mimeType });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = filename;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-  };
-
-  const escapeCsvCell = (value: string | number | null | undefined): string => {
-    const str = value == null ? "" : String(value);
-    if (/[",\n\r]/.test(str)) {
-      return `"${str.replace(/"/g, '""')}"`;
-    }
-    return str;
-  };
-
   const handleExport = (format: "csv" | "json") => {
     if (filteredCountries.length === 0) {
-      showToast("warning", "Nothing to export", "No countries match the current filters.");
+      showToast(
+        "warning",
+        "Nothing to export",
+        "No countries match the current filters.",
+      );
       return;
     }
 
@@ -158,27 +143,23 @@ export default function CountriesContent({
       "updatedAt",
     ];
 
-    const rows = filteredCountries.map((c) =>
-      [
-        c.id,
-        c.code,
-        c.name,
-        c.currency,
-        c.status,
-        c.totalProviders ?? 0,
-        (c.regulatoryNotes ?? []).length,
-        (c.restrictions ?? []).length,
-        (c.sourceUrls ?? []).join("; "),
-        c.lastReviewedAt ? new Date(c.lastReviewedAt).toISOString() : "",
-        c.createdAt ? new Date(c.createdAt).toISOString() : "",
-        c.updatedAt ? new Date(c.updatedAt).toISOString() : "",
-      ]
-        .map(escapeCsvCell)
-        .join(","),
-    );
+    const rows = filteredCountries.map((c) => [
+      c.id,
+      c.code,
+      c.name,
+      c.currency,
+      c.status,
+      c.totalProviders ?? 0,
+      (c.regulatoryNotes ?? []).length,
+      (c.restrictions ?? []).length,
+      (c.sourceUrls ?? []).join("; "),
+      c.lastReviewedAt ? new Date(c.lastReviewedAt).toISOString() : "",
+      c.createdAt ? new Date(c.createdAt).toISOString() : "",
+      c.updatedAt ? new Date(c.updatedAt).toISOString() : "",
+    ]);
 
     triggerDownload(
-      [headers.join(","), ...rows].join("\n"),
+      toCsvString(headers, rows),
       `countries-${dateStamp}.csv`,
       "text/csv;charset=utf-8",
     );
