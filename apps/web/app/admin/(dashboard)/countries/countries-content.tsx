@@ -14,6 +14,7 @@ import {
   Archive,
   Send,
   Loader2,
+  Download,
 } from "lucide-react";
 import { Country } from "@sahihfolio/database";
 import { useState, useTransition, useMemo } from "react";
@@ -98,6 +99,94 @@ export default function CountriesContent({
   const resetFilters = () => {
     setFilterValues(initialFilters);
     setPagination((prev) => ({ ...prev, page: 1 }));
+  };
+
+  const triggerDownload = (content: string, filename: string, mimeType: string) => {
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  const escapeCsvCell = (value: string | number | null | undefined): string => {
+    const str = value == null ? "" : String(value);
+    if (/[",\n\r]/.test(str)) {
+      return `"${str.replace(/"/g, '""')}"`;
+    }
+    return str;
+  };
+
+  const handleExport = (format: "csv" | "json") => {
+    if (filteredCountries.length === 0) {
+      showToast("warning", "Nothing to export", "No countries match the current filters.");
+      return;
+    }
+
+    const dateStamp = new Date().toISOString().slice(0, 10);
+
+    if (format === "json") {
+      triggerDownload(
+        JSON.stringify(filteredCountries, null, 2),
+        `countries-${dateStamp}.json`,
+        "application/json;charset=utf-8",
+      );
+      showToast(
+        "success",
+        "Exported JSON",
+        `Downloaded ${filteredCountries.length} ${filteredCountries.length === 1 ? "country" : "countries"}.`,
+      );
+      return;
+    }
+
+    const headers = [
+      "id",
+      "code",
+      "name",
+      "currency",
+      "status",
+      "totalProviders",
+      "regulatoryNotesCount",
+      "restrictionsCount",
+      "sourceUrls",
+      "lastReviewedAt",
+      "createdAt",
+      "updatedAt",
+    ];
+
+    const rows = filteredCountries.map((c) =>
+      [
+        c.id,
+        c.code,
+        c.name,
+        c.currency,
+        c.status,
+        c.totalProviders ?? 0,
+        (c.regulatoryNotes ?? []).length,
+        (c.restrictions ?? []).length,
+        (c.sourceUrls ?? []).join("; "),
+        c.lastReviewedAt ? new Date(c.lastReviewedAt).toISOString() : "",
+        c.createdAt ? new Date(c.createdAt).toISOString() : "",
+        c.updatedAt ? new Date(c.updatedAt).toISOString() : "",
+      ]
+        .map(escapeCsvCell)
+        .join(","),
+    );
+
+    triggerDownload(
+      [headers.join(","), ...rows].join("\n"),
+      `countries-${dateStamp}.csv`,
+      "text/csv;charset=utf-8",
+    );
+    showToast(
+      "success",
+      "Exported CSV",
+      `Downloaded ${filteredCountries.length} ${filteredCountries.length === 1 ? "country" : "countries"}.`,
+    );
   };
 
   // Filtering & Sorting
@@ -332,6 +421,36 @@ export default function CountriesContent({
               <Plus className="ic" width={18} height={18} strokeWidth={1.5} />
               Add country
             </Link>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              data-act="export-csv"
+              disabled={filteredCountries.length === 0}
+              onClick={() => handleExport("csv")}
+            >
+              <Download
+                className="ic"
+                width={18}
+                height={18}
+                strokeWidth={1.5}
+              />
+              Export CSV
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              data-act="export-json"
+              disabled={filteredCountries.length === 0}
+              onClick={() => handleExport("json")}
+            >
+              <Download
+                className="ic"
+                width={18}
+                height={18}
+                strokeWidth={1.5}
+              />
+              Export JSON
+            </button>
           </div>
         </div>
       </section>
