@@ -1,10 +1,12 @@
-"use client";
-
-import { Copy, FileText, Info, Link2, Lock, Pen, Scale, Search } from "lucide-react";
+import { FileText, Info, Link2, Lock, Pen, Scale } from "lucide-react";
 import Link from "next/link";
 import "./disclosures.css";
 import { CorrectionForm } from "./correction-form";
-import { usePathname } from "next/navigation";
+import { CopyLinkButton } from "./copy-link-button";
+import { ReferralRegister } from "./referral-register";
+import { getReferralRegisterProviders } from "@/lib/providers/get-referral-register-providers";
+
+export const dynamic = "force-dynamic";
 
 const SECTION_MENU = [
   { key: "at-a-glance", label: "At a glance" },
@@ -16,10 +18,10 @@ const SECTION_MENU = [
   { key: "privacy", label: "Privacy and your data" },
   { key: "changelog", label: "Version history" },
   { key: "concern", label: "Report a concern" },
-]
+];
 
-export default function DisclosuresPage() {
-  const pathname = usePathname();
+export default async function DisclosuresPage() {
+  const providers = await getReferralRegisterProviders();
 
   return (
     <>
@@ -69,25 +71,13 @@ export default function DisclosuresPage() {
             </div>
           </dl>
           <div className="mt-actions">
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              data-act="copy-sec"
-              data-sec=""
-              onClick={() => navigator.clipboard.writeText(
-                `https://sahihfolio.com/disclosures/`,
-              )}
-            >
-              <Copy className="1c" width={18} height={18} />{" "}
-              Copy link
-            </button>
+            <CopyLinkButton url="https://sahihfolio.com/disclosures/" />
             <Link
               href="#concern"
               className="btn btn-ghost btn-sm"
               data-act="problem"
             >
-              <Pen className="1c" width={18} height={18} />{" "}
-              Report a concern
+              <Pen className="1c" width={18} height={18} /> Report a concern
             </Link>
           </div>
         </section>
@@ -131,7 +121,6 @@ export default function DisclosuresPage() {
                         className="l"
                         data-act="goto"
                         data-t={section.key}
-                        aria-current={pathname?.includes(section.key) ? "true" : undefined}
                       >
                         {section.label}
                       </Link>
@@ -310,275 +299,7 @@ export default function DisclosuresPage() {
                 </span>
               </p>
             </section>
-            <section
-              data-m="register"
-              data-sec="register"
-              id="register"
-              className="card2"
-            >
-              <h2>
-                Referral register
-                <button
-                  type="button"
-                  className="anc"
-                  data-act="copy-sec"
-                  data-sec="register"
-                  aria-label="Copy link to the section “Referral register”"
-                >
-                  <Link2 className="ic" width={18} height={18} />
-                </button>
-              </h2>
-              <p>
-                Every provider we list, and whether we have a commercial
-                relationship with it. Updated 1 Oct 2026.
-              </p>
-              <label className="lbl" htmlFor="m1-g">
-                Search providers
-              </label>
-              <div className="sbox">
-                <Search className="ic lead" width={20} height={20} />
-                <input
-                  id="m1-g"
-                  className="inp gq"
-                  type="search"
-                  placeholder="For example, broker"
-                  autoComplete="off"
-                  value=""
-                  aria-controls="m1-gl"
-                />
-              </div>
-              <div
-                className="btn-row"
-                role="group"
-                aria-label="Filter by relationship"
-                style={{ marginTop: "12px" }}
-              >
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  data-act="rel"
-                  data-r="all"
-                  aria-pressed="true"
-                >
-                  All
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  data-act="rel"
-                  data-r="ref"
-                  aria-pressed="false"
-                >
-                  Referral link
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  data-act="rel"
-                  data-r="none"
-                  aria-pressed="false"
-                >
-                  No relationship
-                </button>
-              </div>
-              <p className="gl-c" role="status" aria-live="polite">
-                5 providers
-              </p>
-              <ul className="reg" id="m1-gl">
-                <li className="rg-i hd" aria-hidden="true">
-                  <span className="c-n">Provider</span>
-                  <span className="c-r">Relationship</span>
-                  <span className="c-s">Since</span>
-                  <span className="c-t">Status</span>
-                  <span className="c-a"></span>
-                </li>
-                <li className="rg-i">
-                  <div className="c-n rg-n">
-                    <b>Example Broker</b>
-                    <span>Broker</span>
-                  </div>
-                  <div className="c-r">
-                    <span className="badge b-sand">
-                      <svg
-                        className="ic "
-                        width="14"
-                        height="14"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
-                        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
-                      </svg>
-                      Referral link
-                    </span>
-                  </div>
-                  <div className="c-s">
-                    <span className="lab">Since </span>Jul 2026
-                  </div>
-                  <div className="c-t">
-                    <span className="badge b-pos">Active</span>
-                  </div>
-                  <div className="c-a">
-                    <button
-                      type="button"
-                      className="link-btn"
-                      data-act="report-row"
-                      data-p="Example Broker"
-                    >
-                      Report an issue
-                      <span className="vh"> with Example Broker</span>
-                    </button>
-                  </div>
-                </li>
-                <li className="rg-i">
-                  <div className="c-n rg-n">
-                    <b>Demo Invest</b>
-                    <span>Robo-advisor</span>
-                  </div>
-                  <div className="c-r">
-                    <span className="badge b-sand">
-                      <svg
-                        className="ic "
-                        width="14"
-                        height="14"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
-                        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
-                      </svg>
-                      Referral link
-                    </span>
-                  </div>
-                  <div className="c-s">
-                    <span className="lab">Since </span>Aug 2026
-                  </div>
-                  <div className="c-t">
-                    <span className="badge b-pos">Active</span>
-                  </div>
-                  <div className="c-a">
-                    <button
-                      type="button"
-                      className="link-btn"
-                      data-act="report-row"
-                      data-p="Demo Invest"
-                    >
-                      Report an issue
-                      <span className="vh"> with Demo Invest</span>
-                    </button>
-                  </div>
-                </li>
-                <li className="rg-i">
-                  <div className="c-n rg-n">
-                    <b>Placeholder Robo</b>
-                    <span>Robo-advisor</span>
-                  </div>
-                  <div className="c-r">
-                    <span className="badge b-sand">
-                      <svg
-                        className="ic "
-                        width="14"
-                        height="14"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
-                        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
-                      </svg>
-                      Referral link
-                    </span>
-                  </div>
-                  <div className="c-s">
-                    <span className="lab">Since </span>Jul 2026
-                  </div>
-                  <div className="c-t">
-                    <span className="badge b-mist">Paused</span>
-                  </div>
-                  <div className="c-a">
-                    <button
-                      type="button"
-                      className="link-btn"
-                      data-act="report-row"
-                      data-p="Placeholder Robo"
-                    >
-                      Report an issue
-                      <span className="vh"> with Placeholder Robo</span>
-                    </button>
-                  </div>
-                </li>
-                <li className="rg-i">
-                  <div className="c-n rg-n">
-                    <b>Sample Capital</b>
-                    <span>Managed portfolio</span>
-                  </div>
-                  <div className="c-r">
-                    <span className="badge b-neutral">
-                      No commercial relationship
-                    </span>
-                  </div>
-                  <div className="c-s">
-                    <span className="muted">Not applicable</span>
-                  </div>
-                  <div className="c-t">
-                    <span className="badge b-pos">Active</span>
-                  </div>
-                  <div className="c-a">
-                    <button
-                      type="button"
-                      className="link-btn"
-                      data-act="report-row"
-                      data-p="Sample Capital"
-                    >
-                      Report an issue
-                      <span className="vh"> with Sample Capital</span>
-                    </button>
-                  </div>
-                </li>
-                <li className="rg-i">
-                  <div className="c-n rg-n">
-                    <b>Test ETF Co</b>
-                    <span>ETF provider</span>
-                  </div>
-                  <div className="c-r">
-                    <span className="badge b-neutral">
-                      No commercial relationship
-                    </span>
-                  </div>
-                  <div className="c-s">
-                    <span className="muted">Not applicable</span>
-                  </div>
-                  <div className="c-t">
-                    <span className="badge b-pos">Active</span>
-                  </div>
-                  <div className="c-a">
-                    <button
-                      type="button"
-                      className="link-btn"
-                      data-act="report-row"
-                      data-p="Test ETF Co"
-                    >
-                      Report an issue
-                      <span className="vh"> with Test ETF Co</span>
-                    </button>
-                  </div>
-                </li>
-              </ul>
-            </section>
+            <ReferralRegister providers={providers} />
             <section
               data-m="independence"
               data-sec="independence"

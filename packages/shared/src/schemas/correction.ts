@@ -1,6 +1,10 @@
 import { z } from "zod";
 
-export const CORRECTION_CATEGORIES = ["inaccurate", "undisclosed", "other"] as const;
+export const CORRECTION_CATEGORIES = [
+  "inaccurate",
+  "undisclosed",
+  "other",
+] as const;
 export type CorrectionCategory = (typeof CORRECTION_CATEGORIES)[number];
 
 export const MESSAGE_MIN = 10;
@@ -11,7 +15,10 @@ export const correctionSchema = z.object({
   message: z
     .string()
     .trim()
-    .min(MESSAGE_MIN, `Tell us what you'd like us to look at, in at least ${MESSAGE_MIN} characters.`)
+    .min(
+      MESSAGE_MIN,
+      `Tell us what you'd like us to look at, in at least ${MESSAGE_MIN} characters.`,
+    )
     .max(MESSAGE_MAX),
   email: z
     .string()
