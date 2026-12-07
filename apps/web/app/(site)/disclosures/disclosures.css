@@ -591,19 +591,19 @@ details.ver summary:focus-visible {
   border-radius: 0 8px 8px 0
 }
 
-.toc button.l:hover {
+.toc a.l:hover {
   color: var(--text);
   background: color-mix(in srgb, var(--sec) 6%, transparent)
 }
 
-.toc button.l[aria-current=true] {
+.toc a.l[aria-current=true] {
   border-left-color: var(--acc);
   color: var(--text);
   font-weight: 600;
   background: color-mix(in srgb, var(--acc) 8%, transparent)
 }
 
-.toc button.l:focus-visible {
+.toc a.l:focus-visible {
   outline: 3px solid color-mix(in srgb, var(--acc) 60%, transparent);
   outline-offset: -2px
 }

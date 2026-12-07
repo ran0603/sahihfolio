@@ -1,10 +1,26 @@
 "use client";
 
-import { Copy, FileText, Info, Link2, Lock, Pen, Scale } from "lucide-react";
+import { Copy, FileText, Info, Link2, Lock, Pen, Scale, Search } from "lucide-react";
 import Link from "next/link";
 import "./disclosures.css";
+import { CorrectionForm } from "./correction-form";
+import { usePathname } from "next/navigation";
+
+const SECTION_MENU = [
+  { key: "at-a-glance", label: "At a glance" },
+  { key: "referrals", label: "Referral links" },
+  { key: "register", label: "Referral register" },
+  { key: "independence", label: "Editorial independence" },
+  { key: "data", label: "Data and sources" },
+  { key: "legal", label: "Legal notices" },
+  { key: "privacy", label: "Privacy and your data" },
+  { key: "changelog", label: "Version history" },
+  { key: "concern", label: "Report a concern" },
+]
 
 export default function DisclosuresPage() {
+  const pathname = usePathname();
+
   return (
     <>
       <div className="wrap" data-view="">
@@ -58,18 +74,21 @@ export default function DisclosuresPage() {
               className="btn btn-secondary btn-sm"
               data-act="copy-sec"
               data-sec=""
+              onClick={() => navigator.clipboard.writeText(
+                `https://sahihfolio.com/disclosures/`,
+              )}
             >
               <Copy className="1c" width={18} height={18} />{" "}
               Copy link
             </button>
-            <button
-              type="button"
+            <Link
+              href="#concern"
               className="btn btn-ghost btn-sm"
               data-act="problem"
             >
               <Pen className="1c" width={18} height={18} />{" "}
               Report a concern
-            </button>
+            </Link>
           </div>
         </section>
         <div className="mt-grid">
@@ -105,97 +124,19 @@ export default function DisclosuresPage() {
                   ON THIS PAGE
                 </p>
                 <ul className="toc" id="m1-toc">
-                  <li>
-                    <Link
-                      href="#at-a-glance"
-                      className="l"
-                      data-act="goto"
-                      data-t="at-a-glance"
-                      aria-current="true"
-                    >
-                      At a glance
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      href="#referrals"
-                      className="l"
-                      data-act="goto"
-                      data-t="referrals"
-                    >
-                      Referral links
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      href="#register"
-                      className="l"
-                      data-act="goto"
-                      data-t="register"
-                    >
-                      Referral register
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      href="#independence"
-                      className="l"
-                      data-act="goto"
-                      data-t="independence"
-                    >
-                      Editorial independence
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      href="#data"
-                      className="l"
-                      data-act="goto"
-                      data-t="data"
-                    >
-                      Data and sources
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      href="#legal"
-                      className="l"
-                      data-act="goto"
-                      data-t="legal"
-                    >
-                      Legal notices
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      href="#privacy"
-                      className="l"
-                      data-act="goto"
-                      data-t="privacy"
-                    >
-                      Privacy and your data
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      href="#changelog"
-                      className="l"
-                      data-act="goto"
-                      data-t="changelog"
-                    >
-                      Version history
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      href="#concern"
-                      className="l"
-                      data-act="goto"
-                      data-t="concern"
-                    >
-                      Report a concern
-                    </Link>
-                  </li>
+                  {SECTION_MENU.map((section) => (
+                    <li key={section.key}>
+                      <Link
+                        href={`#${section.key}`}
+                        className="l"
+                        data-act="goto"
+                        data-t={section.key}
+                        aria-current={pathname?.includes(section.key) ? "true" : undefined}
+                      >
+                        {section.label}
+                      </Link>
+                    </li>
+                  ))}
                 </ul>
               </div>
             </section>
@@ -395,21 +336,7 @@ export default function DisclosuresPage() {
                 Search providers
               </label>
               <div className="sbox">
-                <svg
-                  className="ic lead"
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <circle cx="11" cy="11" r="8"></circle>
-                  <path d="m21 21-4.3-4.3"></path>
-                </svg>
+                <Search className="ic lead" width={20} height={20} />
                 <input
                   id="m1-g"
                   className="inp gq"
@@ -918,104 +845,7 @@ export default function DisclosuresPage() {
                 Tell us if information looks wrong, or if a commercial
                 relationship isn’t disclosed. You don’t need to give your name.
               </p>
-              <form className="fb-f" noValidate>
-                <fieldset className="cf-set">
-                  <legend className="lbl">What is it about?</legend>
-                  <div className="cchips">
-                    <label className="cchip">
-                      <input
-                        type="radio"
-                        className="cf-cat"
-                        name="m1-c"
-                        value="inaccurate"
-                        checked
-                      />
-                      <span>Something looks inaccurate</span>
-                    </label>
-                    <label className="cchip">
-                      <input
-                        type="radio"
-                        className="cf-cat"
-                        name="m1-c"
-                        value="undisclosed"
-                      />
-                      <span>A relationship isn’t disclosed</span>
-                    </label>
-                    <label className="cchip">
-                      <input
-                        type="radio"
-                        className="cf-cat"
-                        name="m1-c"
-                        value="other"
-                      />
-                      <span>Something else</span>
-                    </label>
-                  </div>
-                </fieldset>
-                <div className="fld" style={{ marginTop: "16px" }}>
-                  <label className="lbl" htmlFor="m1-m">
-                    What should we look at?
-                  </label>
-                  <textarea
-                    id="m1-m"
-                    className="ta cf-msg "
-                    placeholder="For example, which provider and what looks wrong"
-                  ></textarea>
-                  <div className="cnt ">
-                    <span
-                      className="fmsg err"
-                      id="m1-me"
-                      role="alert"
-                      style={{ margin: "0" }}
-                      hidden
-                    >
-                      <svg
-                        className="ic "
-                        width="16"
-                        height="16"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path>
-                        <path d="M12 9v4"></path>
-                        <path d="M12 17h.01"></path>
-                      </svg>
-                      <span data-mt="">
-                        Tell us what you’d like us to look at, in at least 10
-                        characters.
-                      </span>
-                    </span>
-                    <span className="cn">0/1000</span>
-                  </div>
-                </div>
-                <div className="fld" style={{ marginTop: "12px" }}>
-                  <label className="lbl" htmlFor="m1-e">
-                    Email{" "}
-                    <span className="muted">
-                      (optional, only if you want a reply)
-                    </span>
-                  </label>
-                  <input
-                    id="m1-e"
-                    className="inp cf-email "
-                    type="email"
-                    inputMode="email"
-                    autoComplete="email"
-                    placeholder="you@example.com"
-                    value=""
-                  />
-                </div>
-                <div className="btn-row" style={{ marginTop: "16px" }}>
-                  <button type="submit" className="btn btn-primary btn-sm">
-                    Send report
-                  </button>
-                </div>
-              </form>
+              <CorrectionForm idPrefix="m1" />
             </section>
             <section data-m="disc" className="disc">
               <Info className="ic" width={20} height={20} />

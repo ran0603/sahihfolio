@@ -5,3 +5,4 @@ export * from "./result-snapshot";
 export * from "./country";
 export * from "./uuid";
 export * from "./source";
+export * from "./correction";
