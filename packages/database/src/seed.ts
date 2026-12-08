@@ -204,58 +204,6 @@ export async function seed() {
 
   await db.insert(countries).values(countrySeed).onConflictDoNothing();
 
-  await db
-    .insert(screeningReports)
-    .values([
-      {
-        id: "rep_aapl_aaoifi",
-        ticker: "AAPL",
-        companyName: "Apple Inc.",
-        exchange: "NASDAQ",
-        assetType: "stock",
-        country: "United States",
-        sector: "Information Technology",
-        screeningResult: "screened_compliant",
-        methodology: "AAOIFI",
-        status: "published",
-        summaryExplanation:
-          "Apple Inc. meets standard AAOIFI business-activity criteria. Core revenue derives from consumer hardware and software services. Minor non-permissible interest income is under the 5% threshold; leverage and interest-bearing debt to market capitalisation ratios remain within acceptable thresholds.",
-        businessActivity: {
-          status: "pass",
-          impermissibleRevenueRatio: 0.015,
-          thresholdRatio: 0.05,
-          details:
-            "Revenue from financial services, including Apple Card interest, is estimated below 1.5% of total revenue, under the 5% maximum impermissible-revenue threshold.",
-        },
-        financialRatios: {
-          status: "pass",
-          debtToMarketCapRatio: 0.038,
-          liquidAssetsRatio: 0.045,
-          thresholds: {
-            debtToMarketCapMax: 0.3,
-            liquidAssetsMax: 0.3,
-          },
-          details:
-            "Total interest-bearing debt divided by 24-month average market capitalisation is 3.8%, below the 30% limit under AAOIFI Standard 21.",
-        },
-        sources: [
-          {
-            id: crypto.randomUUID(),
-            label: "Apple Inc. Form 10-K SEC filing",
-            url: "https://www.sec.gov/edgar/browse/?CIK=320193",
-            sourceType: "regulator",
-            retrievedAt: RETRIEVED_AT,
-          },
-        ],
-        reviewedBy: "Sahihfolio Research Desk",
-        reviewedAt: REVIEWED_AT,
-        expiresAt: new Date(REVIEWED_AT.getTime() + 90 * 24 * 60 * 60 * 1000),
-        disclaimer:
-          "Informational research only. Methodology criteria reflect AAOIFI Standard 21 guidelines. This is not an individual Shariah verdict.",
-      },
-    ])
-    .onConflictDoNothing();
-
   console.log("✅ Sahihfolio database seeded successfully!");
 }
 

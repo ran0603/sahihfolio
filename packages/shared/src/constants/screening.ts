@@ -1,3 +1,6 @@
+export const ENTITY_STATUSES = ["draft", "published", "archived"] as const;
+export const REPORT_STATUSES = ["draft", "published", "archived"] as const;
+export const RATIO_UNITS = ["percent", "ratio", "currency"] as const;
 export const SCREENING_RESULTS = [
   "screened_compliant",
   "screened_non_compliant",
@@ -7,25 +10,7 @@ export const SCREENING_RESULTS = [
   "archived",
 ] as const;
 
-export type ScreeningResult = (typeof SCREENING_RESULTS)[number];
-
-export const METHODOLOGIES = [
-  "AAOIFI",
-  "MSCI_ISLAMIC",
-  "S_AND_P_SHARIAH",
-  "DJIM",
-  "FTSE_SHARIAH",
-  "CUSTOM_SCHOLARLY",
-] as const;
-
-export type Methodology = (typeof METHODOLOGIES)[number];
-
-export const REPORT_STATUSES = [
-  "draft",
-  "in_review",
-  "published",
-  "stale",
-  "archived",
-] as const;
-
+export type EntityStatus = (typeof ENTITY_STATUSES)[number];
 export type ReportStatus = (typeof REPORT_STATUSES)[number];
+export type RatioUnit = (typeof RATIO_UNITS)[number];
+export type ScreeningResult = (typeof SCREENING_RESULTS)[number];
