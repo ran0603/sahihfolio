@@ -97,9 +97,9 @@ describe("screeningQuerySchema", () => {
   });
 
   it("rejects q that exceeds 50 characters", () => {
-    expect(
-      screeningQuerySchema.safeParse({ q: "A".repeat(51) }).success,
-    ).toBe(false);
+    expect(screeningQuerySchema.safeParse({ q: "A".repeat(51) }).success).toBe(
+      false,
+    );
   });
 
   it("rejects a methodology that is not a valid slug", () => {

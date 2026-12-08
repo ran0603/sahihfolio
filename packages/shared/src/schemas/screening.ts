@@ -1,10 +1,18 @@
 import { z } from "zod";
 import {
-  SCREENING_RESULTS, REPORT_STATUSES, ASSET_TYPES, ENTITY_STATUSES, RATIO_UNITS,
+  SCREENING_RESULTS,
+  REPORT_STATUSES,
+  ENTITY_STATUSES,
+  RATIO_UNITS,
 } from "../constants/screening";
 import { sourceSchema } from "./source";
+import { ASSET_TYPES } from "../constants/providers";
 
-const slug = z.string().min(1).max(120).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+const slug = z
+  .string()
+  .min(1)
+  .max(120)
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 
 // ---------- Search ----------
 export const screeningQuerySchema = z.object({
@@ -18,7 +26,7 @@ export const createSecuritySchema = z.object({
   symbol: z.string().trim().min(1).max(15).toUpperCase(),
   name: z.string().trim().min(1).max(200),
   slug,
-  assetType: z.enum(ASSET_TYPES).default("stock"),
+  assetType: z.enum(ASSET_TYPES).default("stocks"),
   exchange: z.string().trim().min(1).max(50),
   countryCode: z.string().length(2).toUpperCase(),
   sector: z.string().trim().max(100).optional(),
@@ -103,14 +111,32 @@ export const createScreeningReportSchema = z
   .superRefine((r, ctx) => {
     if (r.status !== "published") return;
     if (!r.reviewedBy)
-      ctx.addIssue({ code: "custom", path: ["reviewedBy"], message: "Reviewer required to publish" });
+      ctx.addIssue({
+        code: "custom",
+        path: ["reviewedBy"],
+        message: "Reviewer required to publish",
+      });
     if (!r.reviewedAt)
-      ctx.addIssue({ code: "custom", path: ["reviewedAt"], message: "Review date required to publish" });
+      ctx.addIssue({
+        code: "custom",
+        path: ["reviewedAt"],
+        message: "Review date required to publish",
+      });
     if (r.sources.length === 0)
-      ctx.addIssue({ code: "custom", path: ["sources"], message: "At least one source required to publish" });
+      ctx.addIssue({
+        code: "custom",
+        path: ["sources"],
+        message: "At least one source required to publish",
+      });
     if (r.limitations.length === 0)
-      ctx.addIssue({ code: "custom", path: ["limitations"], message: "Limitations required to publish" });
+      ctx.addIssue({
+        code: "custom",
+        path: ["limitations"],
+        message: "Limitations required to publish",
+      });
   });
 
 // .partial() isn't available on refined schemas in some Zod versions, so build update from a base if needed.
-export type CreateScreeningReportInput = z.infer<typeof createScreeningReportSchema>;
+export type CreateScreeningReportInput = z.infer<
+  typeof createScreeningReportSchema
+>;
