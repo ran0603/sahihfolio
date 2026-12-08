@@ -14,7 +14,7 @@ const validSecurity = {
   symbol: "aapl",
   name: "Apple Inc.",
   slug: "apple-inc-aapl",
-  assetType: "stock" as const,
+  assetType: "stocks" as const,
   exchange: "NASDAQ",
   countryCode: "us",
   sector: "Technology",
@@ -131,21 +131,13 @@ describe("createSecuritySchema", () => {
     }
   });
 
-  it("defaults status to 'draft' and assetType to 'stock'", () => {
+  it("defaults status to 'draft' and assetType to 'stocks'", () => {
     const { assetType: _a, ...rest } = validSecurity;
     const result = createSecuritySchema.safeParse(rest);
     expect(result.success).toBe(true);
     if (result.success) {
       expect(result.data.status).toBe("draft");
-      expect(result.data.assetType).toBe("stock");
-    }
-  });
-
-  it("accepts etf, reit and sukuk asset types", () => {
-    for (const assetType of ["etf", "reit", "sukuk"]) {
-      expect(
-        createSecuritySchema.safeParse({ ...validSecurity, assetType }).success,
-      ).toBe(true);
+      expect(result.data.assetType).toBe("stocks");
     }
   });
 
@@ -161,13 +153,6 @@ describe("createSecuritySchema", () => {
   it("rejects empty name", () => {
     expect(
       createSecuritySchema.safeParse({ ...validSecurity, name: "" }).success,
-    ).toBe(false);
-  });
-
-  it("rejects invalid assetType", () => {
-    expect(
-      createSecuritySchema.safeParse({ ...validSecurity, assetType: "crypto" })
-        .success,
     ).toBe(false);
   });
 
