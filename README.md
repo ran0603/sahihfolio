@@ -66,20 +66,6 @@ cd sahihfolio
 pnpm install
 ```
 
-### Environment Variables
-
-Copy the example environment file:
-
-```bash
-cp .env.example .env
-```
-
-Ensure your `DATABASE_URL` is configured:
-
-```env
-DATABASE_URL="postgresql://postgres:postgres@localhost:5432/sahihfolio"
-```
-
 ### Database Setup & Seeding
 
 ```bash
