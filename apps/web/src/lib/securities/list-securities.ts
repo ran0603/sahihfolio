@@ -20,17 +20,25 @@ export async function listSecurities(f: SecurityFilters = {}) {
     f.exchange ? eq(securities.exchange, f.exchange) : undefined,
     f.q
       ? or(
-        ilike(securities.symbol, `${f.q}%`),
-        ilike(securities.name, `%${f.q}%`),
-        ilike(securities.isin, `${f.q}%`)
-      )
-      : undefined
+          ilike(securities.symbol, `${f.q}%`),
+          ilike(securities.name, `%${f.q}%`),
+          ilike(securities.isin, `${f.q}%`),
+        )
+      : undefined,
   );
 
   const [rows, [{ count }]] = await Promise.all([
-    db.select().from(securities).where(where)
-      .orderBy(desc(securities.updatedAt)).limit(pageSize).offset(offset),
-    db.select({ count: sql<number>`count(*)::int` }).from(securities).where(where),
+    db
+      .select()
+      .from(securities)
+      .where(where)
+      .orderBy(desc(securities.updatedAt))
+      .limit(pageSize)
+      .offset(offset),
+    db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(securities)
+      .where(where),
   ]);
 
   return { rows, total: count, page: f.page ?? 1, pageSize };
