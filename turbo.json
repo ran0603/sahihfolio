@@ -10,22 +10,10 @@
   ],
   "tasks": {
     "build": {
-      "dependsOn": [
-        "^build"
-      ],
-      "env": [
-        "DATABASE_URL"
-      ],
-      "inputs": [
-        "$TURBO_DEFAULT$",
-        ".env*"
-      ],
-      "outputs": [
-        "dist/**",
-        ".next/**",
-        "!.next/cache/**",
-        "!.next/dev/**"
-      ]
+      "dependsOn": ["^build"],
+      "env": ["DATABASE_URL"],
+      "inputs": ["$TURBO_DEFAULT$", ".env*"],
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**", "!.next/dev/**"]
     },
     "db:migrate:dev": {
       "cache": false,
@@ -45,34 +33,20 @@
       "persistent": true
     },
     "generate": {
-      "dependsOn": [
-        "^generate"
-      ],
-      "env": [
-        "DATABASE_URL"
-      ],
-      "outputs": [
-        "generated/**"
-      ]
+      "dependsOn": ["^generate"],
+      "env": ["DATABASE_URL"],
+      "outputs": ["generated/**"]
     },
     "lint": {
-      "dependsOn": [
-        "^lint"
-      ],
-      "env": [
-        "DATABASE_URL"
-      ]
+      "dependsOn": ["^lint"],
+      "env": ["DATABASE_URL"]
     },
     "typecheck": {
-      "dependsOn": [
-        "^typecheck"
-      ],
+      "dependsOn": ["^typecheck"],
       "outputs": []
     },
     "test": {
-      "dependsOn": [
-        "^build"
-      ],
+      "dependsOn": ["^build"],
       "outputs": []
     }
   }
