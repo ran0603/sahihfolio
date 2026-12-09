@@ -79,11 +79,11 @@ export const dataPeriodSchema = z
   });
 
 export const businessActivitySchema = z.object({
-  summary: z.string().min(1),
-  nonPermissibleActivities: z.array(z.string().min(1)).default([]),
+  summary: z.string().trim().min(1),
+  nonPermissibleActivities: z.array(z.string().trim().min(1)).default([]),
   nonPermissibleRevenuePercent: z.number().min(0).max(100).optional(),
-  calculationBasis: z.string().optional(),
-  notes: z.string().optional(),
+  calculationBasis: z.string().trim().optional(),
+  notes: z.string().trim().optional(),
 });
 
 export const financialRatioSchema = z
@@ -102,7 +102,97 @@ export const financialRatioSchema = z
     message: "A pass/fail result requires a recorded threshold",
     path: ["threshold"],
   });
+type RatioResult = z.infer<typeof financialRatioSchema>;
 
+export const ratioInputsSchema = z.object({
+  totalRevenue: z.number(),
+  nonPermissibleRevenue: z.number(),
+  interestBearingDebt: z.number(),
+  interestBearingSecurities: z.number(),
+  denominator: z.number(),
+  denominatorLabel: z.string().trim().min(2), // e.g. "Market cap (trailing 36-mo avg)"
+  insufficientDataReason: z.string().trim().optional(),
+});
+
+export const createReportDraftSchema = z.object({
+  securityId: z.string().uuid(),
+  methodologyId: z.string().uuid(),
+});
+
+const pct = (n: number, d: number) => Math.round((n / d) * 10000) / 100;
+
+export function calculateRatios(
+  i: z.infer<typeof ratioInputsSchema>,
+  thresholds: Threshold[],
+) {
+  const problems: string[] = [];
+  if (!(i.totalRevenue > 0))
+    problems.push("Total revenue must be greater than zero.");
+  if (i.nonPermissibleRevenue < 0 || i.nonPermissibleRevenue > i.totalRevenue)
+    problems.push(
+      "Non-permissible revenue must be between 0 and total revenue.",
+    );
+  if (!(i.denominator > 0))
+    problems.push("Denominator must be greater than zero.");
+  if (i.interestBearingDebt < 0 || i.interestBearingSecurities < 0)
+    problems.push("Debt and securities cannot be negative.");
+
+  const results: RatioResult[] = thresholds.map((t) => {
+    let value: number | undefined;
+    let formula = "";
+    let inputs: Record<string, number | string> = {};
+    const revOk =
+      i.totalRevenue > 0 &&
+      i.nonPermissibleRevenue >= 0 &&
+      i.nonPermissibleRevenue <= i.totalRevenue;
+    const denOk = i.denominator > 0;
+
+    if (t.key === "non_permissible_income") {
+      formula = "non-permissible revenue ÷ total revenue × 100";
+      inputs = {
+        nonPermissibleRevenue: i.nonPermissibleRevenue,
+        totalRevenue: i.totalRevenue,
+      };
+      if (revOk) value = pct(i.nonPermissibleRevenue, i.totalRevenue);
+    } else if (t.key === "interest_bearing_debt") {
+      formula = `interest-bearing debt ÷ ${i.denominatorLabel} × 100`;
+      inputs = {
+        interestBearingDebt: i.interestBearingDebt,
+        denominator: i.denominator,
+      };
+      if (denOk && i.interestBearingDebt >= 0)
+        value = pct(i.interestBearingDebt, i.denominator);
+    } else if (t.key === "interest_bearing_securities") {
+      formula = `interest-bearing securities ÷ ${i.denominatorLabel} × 100`;
+      inputs = {
+        interestBearingSecurities: i.interestBearingSecurities,
+        denominator: i.denominator,
+      };
+      if (denOk && i.interestBearingSecurities >= 0)
+        value = pct(i.interestBearingSecurities, i.denominator);
+    }
+    return {
+      key: t.key,
+      label: t.label,
+      unit: t.unit,
+      value,
+      threshold: t.max,
+      formula,
+      inputs,
+      passes: value === undefined ? undefined : value <= t.max,
+    };
+  });
+
+  const result:
+    "insufficient_data" | "screened_compliant" | "screened_non_compliant" =
+    problems.length || results.some((r) => r.passes === undefined)
+      ? "insufficient_data"
+      : results.every((r) => r.passes)
+        ? "screened_compliant"
+        : "screened_non_compliant";
+
+  return { results, result, problems };
+}
 // ---------- Reports ----------
 export const createScreeningReportSchema = z
   .object({

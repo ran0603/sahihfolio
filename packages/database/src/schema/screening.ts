@@ -107,7 +107,11 @@ export const screeningReports = pgTable(
     status: varchar("status", { length: 20 }).default("draft").notNull(), // draft | published | superseded | archived
     summaryExplanation: text("summary_explanation").notNull(),
     dataPeriod: jsonb("data_period")
-      .$type<{ label: string; startDate?: string; endDate?: string }>()
+      .$type<{
+        label: string;
+        startDate?: string | Date;
+        endDate?: string | Date;
+      }>()
       .notNull(),
     businessActivity: jsonb("business_activity")
       .$type<BusinessActivity>()

@@ -9,6 +9,13 @@ export const SCREENING_RESULTS = [
   "under_review",
   "archived",
 ] as const;
+export const DEFAULT_LIMITATIONS: string[] = [
+  "This report is based on the stated data period only.",
+  "Screening methodologies differ, and results can vary between them.",
+  "Corporate actions, acquisitions and new disclosures can change results.",
+  "A screening result is informational research, not a personal religious ruling.",
+  "Verify the latest provider or scholarly guidance before acting.",
+];
 
 export type EntityStatus = (typeof ENTITY_STATUSES)[number];
 export type ReportStatus = (typeof REPORT_STATUSES)[number];
