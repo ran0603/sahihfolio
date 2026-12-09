@@ -38,15 +38,26 @@ export const updateSecuritySchema = createSecuritySchema.partial();
 export type CreateSecurityInput = z.infer<typeof createSecuritySchema>;
 
 // ---------- Methodologies ----------
+export const thresholdSchema = z.object({
+  key: z.string().regex(/^[a-z_]+$/),
+  label: z.string().trim().min(2).max(120),
+  max: z.number().positive(),
+  unit: z.enum(["percent", "ratio"]),
+  denominator: z.string().trim().max(120).optional(),
+});
+export type Threshold = z.infer<typeof thresholdSchema>;
+
 export const createMethodologySchema = z.object({
   slug,
   name: z.string().trim().min(1).max(100),
-  description: z.string().min(10),
-  businessActivityRules: z.string().min(1),
-  financialRatioRules: z.string().min(1),
-  thresholds: z.record(z.number()).default({}),
-  sourceUrl: z.string().url(),
-  lastReviewedAt: z.coerce.date(),
+  description: z.string().trim().min(10),
+  businessActivityRules: z.string().trim().min(1),
+  financialRatioRules: z.string().trim().min(1),
+  thresholds: z.array(thresholdSchema).min(1),
+  sourceUrl: z.string().url().startsWith("https://", "Use an https source URL"),
+  lastReviewedAt: z.coerce
+    .date()
+    .max(new Date(), "Review date cannot be in the future"),
   status: z.enum(ENTITY_STATUSES).default("draft"),
 });
 export const updateMethodologySchema = createMethodologySchema.partial();

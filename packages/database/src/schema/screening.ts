@@ -1,4 +1,4 @@
-import { SourceInput } from "@sahihfolio/shared";
+import { Threshold, SourceInput } from "@sahihfolio/shared";
 import { sql } from "drizzle-orm";
 import {
   pgTable,
@@ -57,10 +57,7 @@ export const screeningMethodologies = pgTable(
     businessActivityRules: text("business_activity_rules").notNull(),
     financialRatioRules: text("financial_ratio_rules").notNull(),
     // thresholds as data, e.g. { nonPermissibleIncome: 5, debt: 30, securities: 30 }
-    thresholds: jsonb("thresholds")
-      .$type<Record<string, number>>()
-      .default({})
-      .notNull(),
+    thresholds: jsonb("thresholds").$type<Threshold[]>().default([]).notNull(),
     sourceUrl: text("source_url").notNull(),
     lastReviewedAt: timestamp("last_reviewed_at", {
       withTimezone: true,
