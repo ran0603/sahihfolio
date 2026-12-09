@@ -4,7 +4,8 @@ import { createSecuritySchema } from "../screening";
 const base = {
   symbol: "aapl",
   name: "Apple Inc.",
-  assetType: "stock",
+  slug: "apple-inc",
+  assetType: "stocks",
   exchange: "NASDAQ",
   countryCode: "us",
 } as const;

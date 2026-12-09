@@ -31,7 +31,10 @@ export const createSecuritySchema = z.object({
   countryCode: z.string().length(2).toUpperCase(),
   sector: z.string().trim().max(100).optional(),
   industry: z.string().trim().max(100).optional(),
-  isin: z.string().length(12).toUpperCase().optional(),
+  isin: z.preprocess(
+    (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
+    z.string().trim().length(12).toUpperCase().optional(),
+  ),
   status: z.enum(ENTITY_STATUSES).default("draft"),
 });
 export const updateSecuritySchema = createSecuritySchema.partial();
