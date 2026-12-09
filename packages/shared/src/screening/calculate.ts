@@ -47,7 +47,13 @@ function insufficient(
   base: Omit<RatioResult, "value" | "status" | "passes" | "notes">,
   notes: string,
 ): RatioResult {
-  return { ...base, value: null, status: "insufficient_data", passes: undefined, notes };
+  return {
+    ...base,
+    value: null,
+    status: "insufficient_data",
+    passes: undefined,
+    notes,
+  };
 }
 
 function compute(args: {
@@ -60,7 +66,16 @@ function compute(args: {
   inputs: RatioResult["inputs"];
   extraError?: string | null;
 }): RatioResult {
-  const { key, label, formula, numerator, denominator, threshold, inputs, extraError } = args;
+  const {
+    key,
+    label,
+    formula,
+    numerator,
+    denominator,
+    threshold,
+    inputs,
+    extraError,
+  } = args;
   const base = {
     key,
     label,
@@ -70,17 +85,25 @@ function compute(args: {
     inputs,
   };
 
-  if (!isNum(threshold) || threshold < 0) return insufficient(base, "Missing or invalid threshold.");
+  if (!isNum(threshold) || threshold < 0)
+    return insufficient(base, "Missing or invalid threshold.");
   if (extraError) return insufficient(base, extraError);
-  if (!isNum(numerator) || !isNum(denominator)) return insufficient(base, "Missing or non-numeric input.");
+  if (!isNum(numerator) || !isNum(denominator))
+    return insufficient(base, "Missing or non-numeric input.");
   if (numerator < 0) return insufficient(base, "Negative input.");
-  if (denominator <= 0) return insufficient(base, "Denominator must be greater than zero.");
+  if (denominator <= 0)
+    return insufficient(base, "Denominator must be greater than zero.");
   if (key === "non_permissible_income" && numerator > denominator)
     return insufficient(base, "Non-permissible revenue exceeds total revenue.");
 
   const raw = (numerator / denominator) * 100;
   const passes = raw <= threshold + EPSILON;
-  return { ...base, value: round2(raw), status: passes ? "pass" : "fail", passes };
+  return {
+    ...base,
+    value: round2(raw),
+    status: passes ? "pass" : "fail",
+    passes,
+  };
 }
 
 export function calculateAaoifiAlignedRatios(
@@ -88,7 +111,9 @@ export function calculateAaoifiAlignedRatios(
   thresholds: Thresholds = AAOIFI_ALIGNED_THRESHOLDS,
 ): RatioResult[] {
   const label = input.denominatorLabel ?? null;
-  const denomError = label ? null : "Denominator basis (market cap or total assets) must be specified.";
+  const denomError = label
+    ? null
+    : "Denominator basis (market cap or total assets) must be specified.";
   const d = label ?? "denominator";
 
   return [
@@ -138,7 +163,8 @@ export function calculateAaoifiAlignedRatios(
 export function deriveResult(
   ratios: RatioResult[],
 ): "screened_compliant" | "screened_non_compliant" | "insufficient_data" {
-  if (ratios.some((r) => r.status === "insufficient_data")) return "insufficient_data";
+  if (ratios.some((r) => r.status === "insufficient_data"))
+    return "insufficient_data";
   if (ratios.some((r) => r.status === "fail")) return "screened_non_compliant";
   return "screened_compliant";
 }

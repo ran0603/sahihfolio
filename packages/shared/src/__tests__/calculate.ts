@@ -1,5 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { calculateAaoifiAlignedRatios as calc, deriveResult } from "../screening/calculate";
+import {
+  calculateAaoifiAlignedRatios as calc,
+  deriveResult,
+} from "../screening/calculate";
 
 const ok = {
   nonPermissibleRevenue: 1.8,
@@ -37,11 +40,19 @@ describe("boundary", () => {
   it("exactly 5% income passes", () =>
     expect(calc({ ...ok, nonPermissibleRevenue: 5 })[0].status).toBe("pass"));
   it("5.01% income fails", () =>
-    expect(calc({ ...ok, nonPermissibleRevenue: 5.01 })[0].status).toBe("fail"));
+    expect(calc({ ...ok, nonPermissibleRevenue: 5.01 })[0].status).toBe(
+      "fail",
+    ));
   it("5.004% fails (rounding must not create a pass)", () =>
-    expect(calc({ ...ok, nonPermissibleRevenue: 5.004 })[0].status).toBe("fail"));
+    expect(calc({ ...ok, nonPermissibleRevenue: 5.004 })[0].status).toBe(
+      "fail",
+    ));
   it("exactly 30% debt and securities pass", () => {
-    const r = calc({ ...ok, interestBearingDebt: 30, interestBearingSecurities: 30 });
+    const r = calc({
+      ...ok,
+      interestBearingDebt: 30,
+      interestBearingSecurities: 30,
+    });
     expect(r[1].status).toBe("pass");
     expect(r[2].status).toBe("pass");
   });
@@ -49,7 +60,9 @@ describe("boundary", () => {
 
 describe("insufficient data", () => {
   it("missing input", () =>
-    expect(calc({ ...ok, interestBearingDebt: undefined })[1].status).toBe("insufficient_data"));
+    expect(calc({ ...ok, interestBearingDebt: undefined })[1].status).toBe(
+      "insufficient_data",
+    ));
   it("zero revenue", () => {
     const r = calc({ ...ok, totalRevenue: 0 })[0];
     expect(r.status).toBe("insufficient_data");
@@ -57,13 +70,23 @@ describe("insufficient data", () => {
     expect(r.passes).toBeUndefined();
   });
   it("NaN, Infinity and negative inputs", () => {
-    expect(calc({ ...ok, denominator: NaN })[1].status).toBe("insufficient_data");
-    expect(calc({ ...ok, denominator: Infinity })[1].status).toBe("insufficient_data");
-    expect(calc({ ...ok, denominator: -5 })[2].status).toBe("insufficient_data");
-    expect(calc({ ...ok, interestBearingSecurities: -1 })[2].status).toBe("insufficient_data");
+    expect(calc({ ...ok, denominator: NaN })[1].status).toBe(
+      "insufficient_data",
+    );
+    expect(calc({ ...ok, denominator: Infinity })[1].status).toBe(
+      "insufficient_data",
+    );
+    expect(calc({ ...ok, denominator: -5 })[2].status).toBe(
+      "insufficient_data",
+    );
+    expect(calc({ ...ok, interestBearingSecurities: -1 })[2].status).toBe(
+      "insufficient_data",
+    );
   });
   it("non-permissible revenue above total revenue", () =>
-    expect(calc({ ...ok, nonPermissibleRevenue: 150 })[0].status).toBe("insufficient_data"));
+    expect(calc({ ...ok, nonPermissibleRevenue: 150 })[0].status).toBe(
+      "insufficient_data",
+    ));
   it("missing denominator label", () => {
     const r = calc({ ...ok, denominatorLabel: null });
     expect(r[1].status).toBe("insufficient_data");
@@ -76,7 +99,9 @@ describe("insufficient data", () => {
     expect(r[0].threshold).toBeNull();
   });
   it("any insufficient ratio makes the derived result insufficient", () =>
-    expect(deriveResult(calc({ ...ok, totalRevenue: 0 }))).toBe("insufficient_data"));
+    expect(deriveResult(calc({ ...ok, totalRevenue: 0 }))).toBe(
+      "insufficient_data",
+    ));
 });
 
 describe("traceability and determinism", () => {
