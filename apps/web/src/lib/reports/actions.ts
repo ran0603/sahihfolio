@@ -18,7 +18,7 @@ import {
   resultOverrideSchema,
   reviewSchema,
 } from "@sahihfolio/shared";
-import { eq } from "drizzle-orm";
+import { and, desc, eq, ne } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { nanoid } from "nanoid";
 import { requireAdminRole } from "../auth/require-admin-role";
@@ -223,4 +223,165 @@ export async function saveReportReview(id: string, raw: unknown) {
       reviewedAt: { before: previousReview.reviewedAt, after: reviewedAt }
     },
   });
+}
+
+
+export async function publishReport(id: string) {
+  const actor = await requireAdminRole("admin");
+  const draft = await loadDraft(id);
+  if (!draft.reviewedBy || !draft.reviewedAt) {
+    throw new Error("A reviewer and review date are required before publishing.");
+  }
+
+  const now = new Date();
+  await db
+    .update(r)
+    .set({ status: "superseded", updatedAt: now })
+    .where(
+      and(
+        eq(r.securityId, draft.securityId),
+        eq(r.methodologyId, draft.methodologyId),
+        eq(r.status, "published"),
+        ne(r.id, id),
+      ),
+    );
+
+  const [published] = await db
+    .update(r)
+    .set({
+      status: "published",
+      publishedAt: now,
+      updatedAt: now,
+    })
+    .where(eq(r.id, id))
+    .returning();
+
+  await recordAuditLog({
+    actorId: actor.id,
+    action: "report.publish",
+    entityType: "screening_report",
+    entityId: id,
+    changedFields: {
+      status: { before: draft.status, after: "published" },
+      publishedAt: { before: draft.publishedAt, after: now },
+    },
+  });
+
+  revalidatePath("/admin/screening-reports");
+  revalidatePath(`/admin/screening-reports/${id}`);
+  return published;
+}
+
+export async function archiveReport(id: string, reason?: string) {
+  const actor = await requireAdminRole("admin");
+  const [existing] = await db.select().from(r).where(eq(r.id, id)).limit(1);
+  if (!existing) throw new Error("Report not found.");
+  if (existing.status === "archived") {
+    throw new Error("Report is already archived.");
+  }
+
+  const now = new Date();
+  const [archived] = await db
+    .update(r)
+    .set({
+      status: "archived",
+      updatedAt: now,
+    })
+    .where(eq(r.id, id))
+    .returning();
+
+  await recordAuditLog({
+    actorId: actor.id,
+    action: "report.archive",
+    entityType: "screening_report",
+    entityId: id,
+    changedFields: {
+      status: { before: existing.status, after: "archived" },
+      ...(reason ? { reason: { before: undefined, after: reason } } : {}),
+    },
+  });
+
+  revalidatePath("/admin/screening-reports");
+  revalidatePath(`/admin/screening-reports/${id}`);
+  return archived;
+}
+
+export async function duplicateReportAsNewVersion(id: string) {
+  const actor = await requireAdminRole("editor");
+  const [source] = await db.select().from(r).where(eq(r.id, id)).limit(1);
+  if (!source) throw new Error("Report not found.");
+
+  const [latest] = await db
+    .select({ version: r.version })
+    .from(r)
+    .where(
+      and(
+        eq(r.securityId, source.securityId),
+        eq(r.methodologyId, source.methodologyId),
+      ),
+    )
+    .orderBy(desc(r.version))
+    .limit(1);
+
+  const nextVersion = (latest?.version ?? source.version) + 1;
+  const publicId = `${source.publicId}-v${nextVersion}-${nanoid(4)}`.slice(0, 80);
+
+  const [created] = await db
+    .insert(r)
+    .values({
+      securityId: source.securityId,
+      methodologyId: source.methodologyId,
+      publicId,
+      version: nextVersion,
+      status: "draft",
+      result: source.result,
+      summaryExplanation: source.summaryExplanation,
+      dataPeriod: source.dataPeriod,
+      businessActivity: source.businessActivity,
+      financialRatios: source.financialRatios,
+      ratioInputs: source.ratioInputs,
+      sources: source.sources,
+      limitations: source.limitations,
+      editorialNotes: source.editorialNotes,
+      resultOverrideReason: source.resultOverrideReason,
+    })
+    .returning();
+
+  await recordAuditLog({
+    actorId: actor.id,
+    action: "report.duplicate_version",
+    entityType: "screening_report",
+    entityId: created.id,
+    changedFields: {
+      sourceReportId: { before: undefined, after: id },
+      version: { before: source.version, after: nextVersion },
+    },
+  });
+
+  revalidatePath("/admin/screening-reports");
+  return created;
+}
+
+export async function getReportVersions(securityId: string, methodologyId: string) {
+  await requireAdminRole("viewer");
+  return db
+    .select({
+      id: r.id,
+      publicId: r.publicId,
+      version: r.version,
+      status: r.status,
+      result: r.result,
+      reviewedBy: r.reviewedBy,
+      reviewedAt: r.reviewedAt,
+      publishedAt: r.publishedAt,
+      updatedAt: r.updatedAt,
+    })
+    .from(r)
+    .where(
+      and(
+        eq(r.securityId, securityId),
+        eq(r.methodologyId, methodologyId),
+      ),
+    )
+    .orderBy(desc(r.version));
 }

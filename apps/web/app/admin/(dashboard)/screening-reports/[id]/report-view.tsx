@@ -17,7 +17,6 @@ export function ReportView({ report, mode }: { report: PublicReport; mode: "publ
       <header>
         <h1 id="report-title">{report.security.name}</h1>
         <p>{report.security.symbol} · {report.security.exchange} · {report.security.assetType} · {report.security.countryCode}</p>
-        <Badge tone={report.resultTone}>{report.resultLabel}</Badge>
         <dl>
           <dt>Methodology</dt><dd>{report.methodology.name}</dd>
           <dt>Data period</dt><dd>{report.dataPeriod.label ?? dash}</dd>
@@ -93,7 +92,6 @@ export function ReportView({ report, mode }: { report: PublicReport; mode: "publ
         <button type="button" disabled={preview}>Request update</button>
       </section>
 
-      <DisclaimerBanner>{report.disclaimer}</DisclaimerBanner>
     </article>
   );
 }
