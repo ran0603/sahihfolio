@@ -1,4 +1,4 @@
-import { SourceInput } from "@sahihfolio/shared";
+import { Threshold, SourceInput } from "@sahihfolio/shared";
 import { sql } from "drizzle-orm";
 import {
   pgTable,
@@ -57,10 +57,7 @@ export const screeningMethodologies = pgTable(
     businessActivityRules: text("business_activity_rules").notNull(),
     financialRatioRules: text("financial_ratio_rules").notNull(),
     // thresholds as data, e.g. { nonPermissibleIncome: 5, debt: 30, securities: 30 }
-    thresholds: jsonb("thresholds")
-      .$type<Record<string, number>>()
-      .default({})
-      .notNull(),
+    thresholds: jsonb("thresholds").$type<Threshold[]>().default([]).notNull(),
     sourceUrl: text("source_url").notNull(),
     lastReviewedAt: timestamp("last_reviewed_at", {
       withTimezone: true,
@@ -110,7 +107,11 @@ export const screeningReports = pgTable(
     status: varchar("status", { length: 20 }).default("draft").notNull(), // draft | published | superseded | archived
     summaryExplanation: text("summary_explanation").notNull(),
     dataPeriod: jsonb("data_period")
-      .$type<{ label: string; startDate?: string; endDate?: string }>()
+      .$type<{
+        label: string;
+        startDate?: string | Date;
+        endDate?: string | Date;
+      }>()
       .notNull(),
     businessActivity: jsonb("business_activity")
       .$type<BusinessActivity>()
@@ -126,6 +127,8 @@ export const screeningReports = pgTable(
     reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
     publishedAt: timestamp("published_at", { withTimezone: true }),
     expiresAt: timestamp("expires_at", { withTimezone: true }),
+    ratioInputs: jsonb("ratio_inputs"), // saved form inputs, used to detect stale ratios
+    resultOverrideReason: text("result_override_reason"),
     ...timestamps,
   },
   (t) => [

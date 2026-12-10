@@ -9,6 +9,28 @@ export const SCREENING_RESULTS = [
   "under_review",
   "archived",
 ] as const;
+export const DEFAULT_LIMITATIONS: string[] = [
+  "This report is based on the stated data period only.",
+  "Screening methodologies differ, and results can vary between them.",
+  "Corporate actions, acquisitions and new disclosures can change results.",
+  "A screening result is informational research, not a personal religious ruling.",
+  "Verify the latest provider or scholarly guidance before acting.",
+];
+export const RESULT_LABELS = {
+  screened_compliant: { label: "Meets selected criteria", tone: "moss" },
+  screened_non_compliant: {
+    label: "Does not meet selected criteria",
+    tone: "amber",
+  },
+  methodology_dependent: { label: "Varies by methodology", tone: "sand" },
+  insufficient_data: { label: "Insufficient verified data", tone: "slate" },
+  under_review: { label: "Under review", tone: "mist" },
+  archived: { label: "Archived", tone: "mist" },
+} as const;
+
+export const STALE_AFTER_DAYS = 90;
+export const PUBLIC_DISCLAIMER =
+  "Informational Shariah-screening research. Not a religious ruling or personalized advice.";
 
 export type EntityStatus = (typeof ENTITY_STATUSES)[number];
 export type ReportStatus = (typeof REPORT_STATUSES)[number];

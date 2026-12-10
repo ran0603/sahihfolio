@@ -31,22 +31,36 @@ export const createSecuritySchema = z.object({
   countryCode: z.string().length(2).toUpperCase(),
   sector: z.string().trim().max(100).optional(),
   industry: z.string().trim().max(100).optional(),
-  isin: z.string().length(12).toUpperCase().optional(),
+  isin: z.preprocess(
+    (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
+    z.string().trim().length(12).toUpperCase().optional(),
+  ),
   status: z.enum(ENTITY_STATUSES).default("draft"),
 });
 export const updateSecuritySchema = createSecuritySchema.partial();
 export type CreateSecurityInput = z.infer<typeof createSecuritySchema>;
 
 // ---------- Methodologies ----------
+export const thresholdSchema = z.object({
+  key: z.string().regex(/^[a-z_]+$/),
+  label: z.string().trim().min(2).max(120),
+  max: z.number().positive(),
+  unit: z.enum(["percent", "ratio"]),
+  denominator: z.string().trim().max(120).optional(),
+});
+export type Threshold = z.infer<typeof thresholdSchema>;
+
 export const createMethodologySchema = z.object({
   slug,
   name: z.string().trim().min(1).max(100),
-  description: z.string().min(10),
-  businessActivityRules: z.string().min(1),
-  financialRatioRules: z.string().min(1),
-  thresholds: z.record(z.number()).default({}),
-  sourceUrl: z.string().url(),
-  lastReviewedAt: z.coerce.date(),
+  description: z.string().trim().min(10),
+  businessActivityRules: z.string().trim().min(1),
+  financialRatioRules: z.string().trim().min(1),
+  thresholds: z.array(thresholdSchema).min(1),
+  sourceUrl: z.string().url().startsWith("https://", "Use an https source URL"),
+  lastReviewedAt: z.coerce
+    .date()
+    .max(new Date(), "Review date cannot be in the future"),
   status: z.enum(ENTITY_STATUSES).default("draft"),
 });
 export const updateMethodologySchema = createMethodologySchema.partial();
@@ -65,11 +79,11 @@ export const dataPeriodSchema = z
   });
 
 export const businessActivitySchema = z.object({
-  summary: z.string().min(1),
-  nonPermissibleActivities: z.array(z.string().min(1)).default([]),
+  summary: z.string().trim().min(1),
+  nonPermissibleActivities: z.array(z.string().trim().min(1)).default([]),
   nonPermissibleRevenuePercent: z.number().min(0).max(100).optional(),
-  calculationBasis: z.string().optional(),
-  notes: z.string().optional(),
+  calculationBasis: z.string().trim().optional(),
+  notes: z.string().trim().optional(),
 });
 
 export const financialRatioSchema = z
@@ -88,6 +102,119 @@ export const financialRatioSchema = z
     message: "A pass/fail result requires a recorded threshold",
     path: ["threshold"],
   });
+export type RatioResult = z.infer<typeof financialRatioSchema>;
+
+export const ratioInputsSchema = z.object({
+  totalRevenue: z.number(),
+  nonPermissibleRevenue: z.number(),
+  interestBearingDebt: z.number(),
+  interestBearingSecurities: z.number(),
+  denominator: z.number(),
+  denominatorLabel: z.string().trim().min(2), // e.g. "Market cap (trailing 36-mo avg)"
+  insufficientDataReason: z.string().trim().optional(),
+});
+
+export const createReportDraftSchema = z.object({
+  securityId: z.string().uuid(),
+  methodologyId: z.string().uuid(),
+});
+
+const pct = (n: number, d: number) => Math.round((n / d) * 10000) / 100;
+
+export function calculateRatios(
+  i: z.infer<typeof ratioInputsSchema>,
+  thresholds: Threshold[],
+) {
+  const problems: string[] = [];
+  if (!(i.totalRevenue > 0))
+    problems.push("Total revenue must be greater than zero.");
+  if (i.nonPermissibleRevenue < 0 || i.nonPermissibleRevenue > i.totalRevenue)
+    problems.push(
+      "Non-permissible revenue must be between 0 and total revenue.",
+    );
+  if (!(i.denominator > 0))
+    problems.push("Denominator must be greater than zero.");
+  if (i.interestBearingDebt < 0 || i.interestBearingSecurities < 0)
+    problems.push("Debt and securities cannot be negative.");
+
+  const results: RatioResult[] = thresholds.map((t) => {
+    let value: number | undefined;
+    let formula = "";
+    let inputs: Record<string, number | string> = {};
+    const revOk =
+      i.totalRevenue > 0 &&
+      i.nonPermissibleRevenue >= 0 &&
+      i.nonPermissibleRevenue <= i.totalRevenue;
+    const denOk = i.denominator > 0;
+
+    if (t.key === "non_permissible_income") {
+      formula = "non-permissible revenue ÷ total revenue × 100";
+      inputs = {
+        nonPermissibleRevenue: i.nonPermissibleRevenue,
+        totalRevenue: i.totalRevenue,
+      };
+      if (revOk) value = pct(i.nonPermissibleRevenue, i.totalRevenue);
+    } else if (t.key === "interest_bearing_debt") {
+      formula = `interest-bearing debt ÷ ${i.denominatorLabel} × 100`;
+      inputs = {
+        interestBearingDebt: i.interestBearingDebt,
+        denominator: i.denominator,
+      };
+      if (denOk && i.interestBearingDebt >= 0)
+        value = pct(i.interestBearingDebt, i.denominator);
+    } else if (t.key === "interest_bearing_securities") {
+      formula = `interest-bearing securities ÷ ${i.denominatorLabel} × 100`;
+      inputs = {
+        interestBearingSecurities: i.interestBearingSecurities,
+        denominator: i.denominator,
+      };
+      if (denOk && i.interestBearingSecurities >= 0)
+        value = pct(i.interestBearingSecurities, i.denominator);
+    }
+    return {
+      key: t.key,
+      label: t.label,
+      unit: t.unit,
+      value,
+      threshold: t.max,
+      formula,
+      inputs,
+      passes: value === undefined ? undefined : value <= t.max,
+    };
+  });
+
+  const result:
+    "insufficient_data" | "screened_compliant" | "screened_non_compliant" =
+    problems.length || results.some((r) => r.passes === undefined)
+      ? "insufficient_data"
+      : results.every((r) => r.passes)
+        ? "screened_compliant"
+        : "screened_non_compliant";
+
+  return { results, result, problems };
+}
+
+// ---------- Review and override ----------
+export const reviewSchema = z.object({
+  reviewedBy: z.string().trim().min(2, "Reviewer is required").max(120),
+  reviewedAt: z.coerce
+    .date()
+    .refine((d) => d <= new Date(), "Review date cannot be in the future"),
+});
+
+export const resultOverrideSchema = z.object({
+  result: z.enum([
+    "screened_compliant",
+    "screened_non_compliant",
+    "methodology_dependent",
+    "insufficient_data",
+  ]),
+  reason: z
+    .string()
+    .trim()
+    .min(20, "Document the reason for overriding (min 20 characters)")
+    .max(1000),
+});
 
 // ---------- Reports ----------
 export const createScreeningReportSchema = z

@@ -7,12 +7,16 @@ export const confidenceLevelSchema = z.enum(["high", "medium", "low"]);
 
 export const sourceSchema = z.object({
   id: z.string().uuid(),
-  label: z.string().min(1),
-  url: z.string().url(),
+  label: z.string().trim().min(1),
+  url: z.string().url().startsWith("https://"),
   sourceType: sourceTypeSchema,
-  retrievedAt: z.coerce.date(),
-  confidence: confidenceLevelSchema.optional(),
+  retrievedAt: z.coerce
+    .date()
+    .max(new Date(), "Retrieved date cannot be in the future"),
+  confidence: confidenceLevelSchema.default("medium").optional(),
 });
+
+export const sourcesSchema = z.array(sourceSchema);
 
 export const providerReviewSchema = z.object({
   reviewedBy: z.string().uuid(),

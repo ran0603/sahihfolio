@@ -36,23 +36,40 @@ export async function seed() {
     await tx
       .insert(screeningMethodologies)
       .values({
-        id: METHODOLOGY_ID,
-        slug: "aaoifi",
-        name: "AAOIFI",
+        slug: "aaoifi-aligned",
+        name: "AAOIFI-aligned",
         description:
-          "Screening criteria aligned with AAOIFI Shariah Standard 21 on financial paper (shares and bonds).",
+          "Screens business activity and three financial ratios against AAOIFI-aligned criteria.",
         businessActivityRules:
-          "Exclude companies whose core business is non-permissible. Non-permissible income must not exceed 5% of total revenue.",
+          "Exclude issuers whose core business is in non-permissible activities; report any non-permissible revenue.",
         financialRatioRules:
-          "Interest-bearing debt and liquid assets, each divided by 24-month average market capitalisation, must not exceed 30%.",
-        thresholds: {
-          nonPermissibleIncomePercent: 5,
-          debtToMarketCapPercent: 30,
-          liquidAssetsPercent: 30,
-        },
-        sourceUrl: "https://aaoifi.com/shariah-standards/",
-        lastReviewedAt: REVIEWED_AT,
-        status: "published",
+          "Non-permissible income, interest-bearing debt and interest-bearing securities, each measured against a stated denominator.",
+        thresholds: [
+          {
+            key: "non_permissible_income",
+            label: "Non-permissible income",
+            max: 5,
+            unit: "percent",
+            denominator: "Total revenue",
+          },
+          {
+            key: "interest_bearing_debt",
+            label: "Interest-bearing debt",
+            max: 30,
+            unit: "percent",
+            denominator: "Market cap or total assets",
+          },
+          {
+            key: "interest_bearing_securities",
+            label: "Interest-bearing securities",
+            max: 30,
+            unit: "percent",
+            denominator: "Market cap or total assets",
+          },
+        ],
+        sourceUrl: "https://example.com/methodology", // replace with the primary AAOIFI source
+        lastReviewedAt: new Date(),
+        status: "draft",
       })
       .onConflictDoNothing();
 

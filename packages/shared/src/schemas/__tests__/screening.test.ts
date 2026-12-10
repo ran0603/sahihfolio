@@ -23,12 +23,19 @@ const validSecurity = {
 const validMethodology = {
   slug: "aaoifi-aligned",
   name: "AAOIFI-aligned",
-  description: "AAOIFI-aligned screening criteria.",
-  businessActivityRules: "Exclude non-permissible primary activities.",
-  financialRatioRules: "Debt and securities under 30%; income under 5%.",
-  thresholds: { nonPermissibleIncome: 5, debt: 30, securities: 30 },
-  sourceUrl: "https://aaoifi.com/standard",
-  lastReviewedAt: new Date("2026-10-01"),
+  description: "Ten chars or more.",
+  businessActivityRules: "Rules for activity.",
+  financialRatioRules: "Rules for ratios.",
+  thresholds: [
+    {
+      key: "non_permissible_income",
+      label: "Non-permissible income",
+      max: 5,
+      unit: "percent",
+    },
+  ],
+  sourceUrl: "https://example.com/m",
+  lastReviewedAt: "2026-10-01",
 };
 
 const validSource = {
