@@ -127,6 +127,8 @@ export const screeningReports = pgTable(
     reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
     publishedAt: timestamp("published_at", { withTimezone: true }),
     expiresAt: timestamp("expires_at", { withTimezone: true }),
+    ratioInputs: jsonb("ratio_inputs"), // saved form inputs, used to detect stale ratios
+    resultOverrideReason: text("result_override_reason"),
     ...timestamps,
   },
   (t) => [

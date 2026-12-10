@@ -102,7 +102,7 @@ export const financialRatioSchema = z
     message: "A pass/fail result requires a recorded threshold",
     path: ["threshold"],
   });
-type RatioResult = z.infer<typeof financialRatioSchema>;
+export type RatioResult = z.infer<typeof financialRatioSchema>;
 
 export const ratioInputsSchema = z.object({
   totalRevenue: z.number(),
@@ -193,6 +193,18 @@ export function calculateRatios(
 
   return { results, result, problems };
 }
+
+// ---------- Review and override ----------
+export const reviewSchema = z.object({
+  reviewedBy: z.string().trim().min(2, "Reviewer is required").max(120),
+  reviewedAt: z.coerce.date().refine((d) => d <= new Date(), "Review date cannot be in the future"),
+});
+
+export const resultOverrideSchema = z.object({
+  result: z.enum(["screened_compliant", "screened_non_compliant", "methodology_dependent", "insufficient_data"]),
+  reason: z.string().trim().min(20, "Document the reason for overriding (min 20 characters)").max(1000),
+});
+
 // ---------- Reports ----------
 export const createScreeningReportSchema = z
   .object({

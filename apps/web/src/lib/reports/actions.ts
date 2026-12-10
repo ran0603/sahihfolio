@@ -15,6 +15,8 @@ import {
   calculateRatios,
   DEFAULT_LIMITATIONS,
   sourcesSchema,
+  resultOverrideSchema,
+  reviewSchema,
 } from "@sahihfolio/shared";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
@@ -127,20 +129,20 @@ export async function saveReportBusinessActivity(id: string, raw: unknown) {
   });
 }
 
-export async function saveReportRatios(id: string, raw: unknown) {
+export async function saveReportRatios(id: string, raw: unknown, overrideRaw?: unknown) {
   const actor = await requireAdminRole("editor");
   const draft = await loadDraft(id);
   const inputs = ratioInputsSchema.parse(raw);
+  const override = overrideRaw ? resultOverrideSchema.parse(overrideRaw) : null;
   const [meth] = await db
     .select()
     .from(m)
     .where(eq(m.id, draft.methodologyId))
     .limit(1);
 
-  const { results, result, problems } = calculateRatios(
-    inputs,
-    meth.thresholds as any,
-  );
+  const { results, result: proposed, problems } = calculateRatios(inputs, meth.thresholds as any);
+  const result = override?.result ?? proposed;
+
   const [previousRatios] = await db
     .select()
     .from(r)
@@ -148,7 +150,13 @@ export async function saveReportRatios(id: string, raw: unknown) {
     .limit(1);
   await db
     .update(r)
-    .set({ financialRatios: results, result, updatedAt: new Date() })
+    .set({
+      financialRatios: results,
+      ratioInputs: inputs,
+      result,
+      resultOverrideReason: override?.reason ?? null,
+      updatedAt: new Date(),
+    })
     .where(eq(r.id, id));
   await recordAuditLog({
     actorId: actor.id,
@@ -160,10 +168,15 @@ export async function saveReportRatios(id: string, raw: unknown) {
         before: previousRatios.financialRatios,
         after: results,
       },
+      ratioInputs: {
+        before: JSON.stringify(previousRatios.ratioInputs),
+        after: JSON.stringify(inputs),
+      },
       result: { before: previousRatios.result, after: result },
+      resultOverrideReason: { before: previousRatios.resultOverrideReason, after: override?.reason ?? null },
     },
   });
-  return { results, result, problems };
+  return { results, proposed, result, problems };
 }
 
 export async function saveReportSources(id: string, raw: unknown) {
@@ -186,9 +199,28 @@ export async function saveReportSources(id: string, raw: unknown) {
     entityId: id,
     changedFields: {
       sources: {
-        before: previousSources,
+        before: JSON.stringify(previousSources.sources),
         after: JSON.stringify(sources),
       },
+    },
+  });
+}
+
+export async function saveReportReview(id: string, raw: unknown) {
+  const actor = await requireAdminRole("editor");
+  await loadDraft(id);
+  const { reviewedBy, reviewedAt } = reviewSchema.parse(raw);
+  const [previousReview] = await db
+    .select()
+    .from(r)
+    .where(eq(r.id, id))
+    .limit(1);
+  await db.update(r).set({ reviewedBy, reviewedAt, updatedAt: new Date() }).where(eq(r.id, id));
+  await recordAuditLog({
+    actorId: actor.id, action: "report.update.review", entityType: "screening_report", entityId: id,
+    changedFields: {
+      reviewedBy: { before: previousReview.reviewedBy, after: reviewedBy },
+      reviewedAt: { before: previousReview.reviewedAt, after: reviewedAt }
     },
   });
 }
