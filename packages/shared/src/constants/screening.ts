@@ -16,6 +16,18 @@ export const DEFAULT_LIMITATIONS: string[] = [
   "A screening result is informational research, not a personal religious ruling.",
   "Verify the latest provider or scholarly guidance before acting.",
 ];
+export const RESULT_LABELS = {
+  screened_compliant: { label: "Meets selected criteria", tone: "moss" },
+  screened_non_compliant: { label: "Does not meet selected criteria", tone: "amber" },
+  methodology_dependent: { label: "Varies by methodology", tone: "sand" },
+  insufficient_data: { label: "Insufficient verified data", tone: "slate" },
+  under_review: { label: "Under review", tone: "mist" },
+  archived: { label: "Archived", tone: "mist" },
+} as const;
+
+export const STALE_AFTER_DAYS = 90;
+export const PUBLIC_DISCLAIMER =
+  "Informational Shariah-screening research. Not a religious ruling or personalized advice.";
 
 export type EntityStatus = (typeof ENTITY_STATUSES)[number];
 export type ReportStatus = (typeof REPORT_STATUSES)[number];
