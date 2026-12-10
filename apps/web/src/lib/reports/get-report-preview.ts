@@ -1,4 +1,9 @@
-import { db, screeningReports as r, screeningMethodologies as m, securities as s } from "@sahihfolio/database";
+import {
+  db,
+  screeningReports as r,
+  screeningMethodologies as m,
+  securities as s,
+} from "@sahihfolio/database";
 import { checkPublishReadiness, toPublicReport } from "@sahihfolio/shared";
 import { eq } from "drizzle-orm";
 import { requireAdminRole } from "../auth/require-admin-role";
@@ -18,6 +23,9 @@ export async function getReportPreview(id: string) {
   return {
     id,
     view: toPublicReport(row.report, row.security, row.methodology),
-    readiness: checkPublishReadiness(row.report as any, row.methodology.thresholds as any),
+    readiness: checkPublishReadiness(
+      row.report as any,
+      row.methodology.thresholds as any,
+    ),
   };
 }

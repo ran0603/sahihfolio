@@ -14,23 +14,44 @@ export async function ReviewStep({ id }: { id: string }) {
       <table>
         <caption>Calculated ratios ({methodology.name})</caption>
         <thead>
-          <tr><th>Ratio</th><th>Value</th><th>Threshold</th><th>Formula</th><th>Result</th></tr>
+          <tr>
+            <th>Ratio</th>
+            <th>Value</th>
+            <th>Threshold</th>
+            <th>Formula</th>
+            <th>Result</th>
+          </tr>
         </thead>
         <tbody>
           {(report.financialRatios as any[]).map((x) => (
             <tr key={x.key}>
               <th scope="row">{x.label}</th>
-              <td>{x.value ?? "—"}{x.unit === "percent" ? "%" : ""}</td>
-              <td>≤ {x.threshold}{x.unit === "percent" ? "%" : ""}</td>
+              <td>
+                {x.value ?? "—"}
+                {x.unit === "percent" ? "%" : ""}
+              </td>
+              <td>
+                ≤ {x.threshold}
+                {x.unit === "percent" ? "%" : ""}
+              </td>
               <td>{x.formula}</td>
-              <td>{x.passes === undefined ? "Insufficient data" : x.passes ? "Pass" : "Does not pass"}</td>
+              <td>
+                {x.passes === undefined
+                  ? "Insufficient data"
+                  : x.passes
+                    ? "Pass"
+                    : "Does not pass"}
+              </td>
             </tr>
           ))}
         </tbody>
       </table>
 
       {readiness.proposed && (
-        <p>Calculated result: <strong>{readiness.proposed.result}</strong> · Stored result: {report.result}</p>
+        <p>
+          Calculated result: <strong>{readiness.proposed.result}</strong> ·
+          Stored result: {report.result}
+        </p>
       )}
 
       {readiness.ready ? (
@@ -41,7 +62,9 @@ export async function ReviewStep({ id }: { id: string }) {
           <ul>
             {readiness.issues.map((i: ReadinessIssue, n) => (
               <li key={n}>
-                <Link href={`/admin/screening-reports/${id}?step=${i.step}`}>{i.message}</Link>
+                <Link href={`/admin/screening-reports/${id}?step=${i.step}`}>
+                  {i.message}
+                </Link>
               </li>
             ))}
           </ul>
@@ -49,7 +72,9 @@ export async function ReviewStep({ id }: { id: string }) {
       )}
 
       {/* publish button wires to publishReport in the next subtask; disabled until ready */}
-      <button type="button" disabled={!readiness.ready}>Publish</button>
+      <button type="button" disabled={!readiness.ready}>
+        Publish
+      </button>
     </section>
   );
 }

@@ -131,7 +131,11 @@ export async function saveReportBusinessActivity(id: string, raw: unknown) {
   });
 }
 
-export async function saveReportRatios(id: string, raw: unknown, overrideRaw?: unknown) {
+export async function saveReportRatios(
+  id: string,
+  raw: unknown,
+  overrideRaw?: unknown,
+) {
   const actor = await requireAdminRole("editor");
   const draft = await loadDraft(id);
   const inputs = ratioInputsSchema.parse(raw);
@@ -142,7 +146,11 @@ export async function saveReportRatios(id: string, raw: unknown, overrideRaw?: u
     .where(eq(m.id, draft.methodologyId))
     .limit(1);
 
-  const { results, result: proposed, problems } = calculateRatios(inputs, meth.thresholds as any);
+  const {
+    results,
+    result: proposed,
+    problems,
+  } = calculateRatios(inputs, meth.thresholds as any);
   const result = override?.result ?? proposed;
 
   const [previousRatios] = await db
@@ -175,7 +183,10 @@ export async function saveReportRatios(id: string, raw: unknown, overrideRaw?: u
         after: JSON.stringify(inputs),
       },
       result: { before: previousRatios.result, after: result },
-      resultOverrideReason: { before: previousRatios.resultOverrideReason, after: override?.reason ?? null },
+      resultOverrideReason: {
+        before: previousRatios.resultOverrideReason,
+        after: override?.reason ?? null,
+      },
     },
   });
   return { results, proposed, result, problems };
@@ -217,22 +228,29 @@ export async function saveReportReview(id: string, raw: unknown) {
     .from(r)
     .where(eq(r.id, id))
     .limit(1);
-  await db.update(r).set({ reviewedBy, reviewedAt, updatedAt: new Date() }).where(eq(r.id, id));
+  await db
+    .update(r)
+    .set({ reviewedBy, reviewedAt, updatedAt: new Date() })
+    .where(eq(r.id, id));
   await recordAuditLog({
-    actorId: actor.id, action: "report.update.review", entityType: "screening_report", entityId: id,
+    actorId: actor.id,
+    action: "report.update.review",
+    entityType: "screening_report",
+    entityId: id,
     changedFields: {
       reviewedBy: { before: previousReview.reviewedBy, after: reviewedBy },
-      reviewedAt: { before: previousReview.reviewedAt, after: reviewedAt }
+      reviewedAt: { before: previousReview.reviewedAt, after: reviewedAt },
     },
   });
 }
-
 
 export async function publishReport(id: string) {
   const actor = await requireAdminRole("admin");
   const draft = await loadDraft(id);
   if (!draft.reviewedBy || !draft.reviewedAt) {
-    throw new Error("A reviewer and review date are required before publishing.");
+    throw new Error(
+      "A reviewer and review date are required before publishing.",
+    );
   }
 
   const now = new Date();
@@ -326,7 +344,10 @@ export async function duplicateReportAsNewVersion(id: string) {
     .limit(1);
 
   const nextVersion = (latest?.version ?? source.version) + 1;
-  const publicId = `${source.publicId}-v${nextVersion}-${nanoid(4)}`.slice(0, 80);
+  const publicId = `${source.publicId}-v${nextVersion}-${nanoid(4)}`.slice(
+    0,
+    80,
+  );
 
   const [created] = await db
     .insert(r)
@@ -364,7 +385,10 @@ export async function duplicateReportAsNewVersion(id: string) {
   return created;
 }
 
-export async function getReportVersions(securityId: string, methodologyId: string) {
+export async function getReportVersions(
+  securityId: string,
+  methodologyId: string,
+) {
   await requireAdminRole("viewer");
   return db
     .select({
@@ -380,14 +404,10 @@ export async function getReportVersions(securityId: string, methodologyId: strin
     })
     .from(r)
     .where(
-      and(
-        eq(r.securityId, securityId),
-        eq(r.methodologyId, methodologyId),
-      ),
+      and(eq(r.securityId, securityId), eq(r.methodologyId, methodologyId)),
     )
     .orderBy(desc(r.version));
 }
-
 
 export async function getReportAuditEvents(reportId: string) {
   await requireAdminRole("viewer");

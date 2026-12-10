@@ -18,7 +18,10 @@ export const DEFAULT_LIMITATIONS: string[] = [
 ];
 export const RESULT_LABELS = {
   screened_compliant: { label: "Meets selected criteria", tone: "moss" },
-  screened_non_compliant: { label: "Does not meet selected criteria", tone: "amber" },
+  screened_non_compliant: {
+    label: "Does not meet selected criteria",
+    tone: "amber",
+  },
   methodology_dependent: { label: "Varies by methodology", tone: "sand" },
   insufficient_data: { label: "Insufficient verified data", tone: "slate" },
   under_review: { label: "Under review", tone: "mist" },

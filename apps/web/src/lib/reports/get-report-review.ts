@@ -1,4 +1,9 @@
-import { db, screeningReports as r, screeningMethodologies as m, securities as s } from "@sahihfolio/database";
+import {
+  db,
+  screeningReports as r,
+  screeningMethodologies as m,
+  securities as s,
+} from "@sahihfolio/database";
 import { checkPublishReadiness } from "@sahihfolio/shared";
 import { eq } from "drizzle-orm";
 
@@ -12,6 +17,9 @@ export async function getReportReview(id: string) {
     .limit(1);
   if (!row) return null;
 
-  const readiness = checkPublishReadiness(row.report as any, row.methodology.thresholds as any);
+  const readiness = checkPublishReadiness(
+    row.report as any,
+    row.methodology.thresholds as any,
+  );
   return { ...row, readiness };
 }

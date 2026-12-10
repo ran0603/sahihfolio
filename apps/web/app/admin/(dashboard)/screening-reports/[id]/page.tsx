@@ -54,7 +54,7 @@ export default async function AdminScreeningReportDetailPage({
     .innerJoin(securities, eq(screeningReports.securityId, securities.id))
     .innerJoin(
       screeningMethodologies,
-      eq(screeningReports.methodologyId, screeningMethodologies.id)
+      eq(screeningReports.methodologyId, screeningMethodologies.id),
     )
     .where(eq(screeningReports.id, id))
     .limit(1);
@@ -76,8 +76,8 @@ export default async function AdminScreeningReportDetailPage({
     .where(
       and(
         eq(screeningReports.securityId, row.securityId),
-        eq(screeningReports.methodologyId, row.methodologyId)
-      )
+        eq(screeningReports.methodologyId, row.methodologyId),
+      ),
     )
     .orderBy(desc(screeningReports.version));
 

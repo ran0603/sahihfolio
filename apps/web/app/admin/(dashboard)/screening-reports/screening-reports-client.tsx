@@ -245,7 +245,9 @@ export default function ScreeningReportsClient({
   const [cfReason, setCfReason] = useState("");
   const [cfCheck, setCfCheck] = useState(false);
   const [cfErr, setCfErr] = useState(false);
-  const [toast, setToast] = useState<{ title: string; body?: string } | null>(null);
+  const [toast, setToast] = useState<{ title: string; body?: string } | null>(
+    null,
+  );
 
   const showToast = (title: string, body?: string) => {
     setToast({ title, body });
@@ -253,7 +255,14 @@ export default function ScreeningReportsClient({
   };
 
   const counts = useMemo(() => {
-    const c = { all: rows.length, pub: 0, stale: 0, review: 0, draft: 0, arc: 0 };
+    const c = {
+      all: rows.length,
+      pub: 0,
+      stale: 0,
+      review: 0,
+      draft: 0,
+      arc: 0,
+    };
     rows.forEach((r) => {
       c[r.st]++;
       if (isStale(r)) c.stale++;
@@ -271,7 +280,8 @@ export default function ScreeningReportsClient({
         (fr === "all" || r.res === fr) &&
         (ft === "all" || r.type === ft) &&
         (fv === "all" || r.by === fv) &&
-        (!query || (r.sym + " " + r.name + " " + r.pid).toLowerCase().includes(query))
+        (!query ||
+          (r.sym + " " + r.name + " " + r.pid).toLowerCase().includes(query)),
     );
 
     const score = (r: ScreeningReport) =>
@@ -288,7 +298,8 @@ export default function ScreeningReportsClient({
                 : 5;
     const d = (r: ScreeningReport) => (r.days == null ? 9999 : r.days);
 
-    if (sort === "attn") list.sort((a, b) => score(a) - score(b) || d(b) - d(a));
+    if (sort === "attn")
+      list.sort((a, b) => score(a) - score(b) || d(b) - d(a));
     else if (sort === "old") list.sort((a, b) => d(b) - d(a));
     else if (sort === "new") list.sort((a, b) => d(a) - d(b));
     else if (sort === "az") list.sort((a, b) => a.name.localeCompare(b.name));
@@ -306,11 +317,14 @@ export default function ScreeningReportsClient({
 
   const pageIds = pageItems.map((r) => r.id);
   const selectedOnPage = pageIds.filter((id) => sel.includes(id)).length;
-  const allOnPageSelected = pageIds.length > 0 && selectedOnPage === pageIds.length;
+  const allOnPageSelected =
+    pageIds.length > 0 && selectedOnPage === pageIds.length;
 
   const chips: { key: "fs" | "fr" | "ft" | "fv"; label: string }[] = [];
-  if (fs !== "all") chips.push({ key: "fs", label: "Status: " + labelOf(STF, fs) });
-  if (fr !== "all") chips.push({ key: "fr", label: "Result: " + labelOf(RSF, fr) });
+  if (fs !== "all")
+    chips.push({ key: "fs", label: "Status: " + labelOf(STF, fs) });
+  if (fr !== "all")
+    chips.push({ key: "fr", label: "Result: " + labelOf(RSF, fr) });
   if (ft !== "all") chips.push({ key: "ft", label: "Type: " + ft });
   if (fv !== "all") chips.push({ key: "fv", label: "Reviewer: " + fv });
 
@@ -337,26 +351,53 @@ export default function ScreeningReportsClient({
 
   const toggleSelectRow = (id: string) => {
     setSel((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
     );
   };
 
   const exportCsv = (items: ScreeningReport[]) => {
-    const header = ["Symbol", "Name", "Type", "Exchange", "Status", "Result", "Version", "Last Reviewed", "Reviewer", "Public ID"];
+    const header = [
+      "Symbol",
+      "Name",
+      "Type",
+      "Exchange",
+      "Status",
+      "Result",
+      "Version",
+      "Last Reviewed",
+      "Reviewer",
+      "Public ID",
+    ];
     const lines = [
       header.join(","),
       ...items.map((r) =>
-        [r.sym, `"${r.name.replace(/"/g, '""')}"`, r.type, r.ex, r.st, r.res, `v${r.v}`, r.date || "Never", r.by, r.pid].join(",")
+        [
+          r.sym,
+          `"${r.name.replace(/"/g, '""')}"`,
+          r.type,
+          r.ex,
+          r.st,
+          r.res,
+          `v${r.v}`,
+          r.date || "Never",
+          r.by,
+          r.pid,
+        ].join(","),
       ),
     ];
-    const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const blob = new Blob([lines.join("\n")], {
+      type: "text/csv;charset=utf-8;",
+    });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
     a.download = "screening-reports.csv";
     a.click();
     URL.revokeObjectURL(url);
-    showToast("Exported CSV", `${items.length} ${plural(items.length, "report", "reports")} downloaded.`);
+    showToast(
+      "Exported CSV",
+      `${items.length} ${plural(items.length, "report", "reports")} downloaded.`,
+    );
   };
 
   const handleArchiveRow = (id: string) => {
@@ -365,13 +406,16 @@ export default function ScreeningReportsClient({
       return;
     }
     setRows((prev) =>
-      prev.map((r) => (r.id === id ? { ...r, st: "arc", res: "arc" } : r))
+      prev.map((r) => (r.id === id ? { ...r, st: "arc", res: "arc" } : r)),
     );
     setConfirm(null);
     setTray(null);
     setCfReason("");
     setCfErr(false);
-    showToast("Report archived", "The report stays public with the Archived label.");
+    showToast(
+      "Report archived",
+      "The report stays public with the Archived label.",
+    );
   };
 
   const handleReviewRow = (id: string) => {
@@ -381,8 +425,8 @@ export default function ScreeningReportsClient({
     }
     setRows((prev) =>
       prev.map((r) =>
-        r.id === id ? { ...r, date: TODAY, days: 0, by: "Razan" } : r
-      )
+        r.id === id ? { ...r, date: TODAY, days: 0, by: "Razan" } : r,
+      ),
     );
     setConfirm(null);
     setTray(null);
@@ -396,11 +440,15 @@ export default function ScreeningReportsClient({
       setCfErr(true);
       return;
     }
-    const eligCount = rows.filter((r) => sel.includes(r.id) && r.st === "pub").length;
+    const eligCount = rows.filter(
+      (r) => sel.includes(r.id) && r.st === "pub",
+    ).length;
     setRows((prev) =>
       prev.map((r) =>
-        sel.includes(r.id) && r.st === "pub" ? { ...r, st: "arc", res: "arc" } : r
-      )
+        sel.includes(r.id) && r.st === "pub"
+          ? { ...r, st: "arc", res: "arc" }
+          : r,
+      ),
     );
     setSel([]);
     setBconfirm(false);
@@ -408,20 +456,25 @@ export default function ScreeningReportsClient({
     setCfErr(false);
     showToast(
       `Archived ${eligCount} ${plural(eligCount, "report", "reports")}`,
-      "They remain public with the Archived label."
+      "They remain public with the Archived label.",
     );
   };
 
   const handleDuplicate = (r: ScreeningReport) => {
     setRows((prev) =>
       prev.map((item) =>
-        item.id === r.id ? { ...item, dv: item.v + 1 } : item
-      )
+        item.id === r.id ? { ...item, dv: item.v + 1 } : item,
+      ),
     );
-    showToast(`Draft v${r.v + 1} created`, `Duplicated ${r.sym} as a new draft version.`);
+    showToast(
+      `Draft v${r.v + 1} created`,
+      `Duplicated ${r.sym} as a new draft version.`,
+    );
   };
 
-  const eligibleBulkCount = rows.filter((r) => sel.includes(r.id) && r.st === "pub").length;
+  const eligibleBulkCount = rows.filter(
+    (r) => sel.includes(r.id) && r.st === "pub",
+  ).length;
   const skippedBulkCount = sel.length - eligibleBulkCount;
 
   return (
@@ -456,13 +509,16 @@ export default function ScreeningReportsClient({
         <div>
           <h1 tabIndex={-1}>Screening reports</h1>
           <p className="ad-sub">
-            Every report and its versions. Open one to edit, review or publish it.
+            Every report and its versions. Open one to edit, review or publish
+            it.
           </p>
           <p className="sumline">
             {counts.all ? (
               <>
-                {counts.all} reports · {counts.pub} published · {counts.review} in review ·{" "}
-                {counts.draft} {plural(counts.draft, "draft", "drafts")} · {counts.arc} archived
+                {counts.all} reports · {counts.pub} published · {counts.review}{" "}
+                in review · {counts.draft}{" "}
+                {plural(counts.draft, "draft", "drafts")} · {counts.arc}{" "}
+                archived
                 {counts.stale > 0 && (
                   <>
                     {" · "}
@@ -536,7 +592,9 @@ export default function ScreeningReportsClient({
             onClick={() => setFo((v) => !v)}
           >
             <Filter size={18} /> Filters
-            {activeFilterCount > 0 && <span className="qc">{activeFilterCount}</span>}
+            {activeFilterCount > 0 && (
+              <span className="qc">{activeFilterCount}</span>
+            )}
           </button>
         </div>
 
@@ -682,7 +740,9 @@ export default function ScreeningReportsClient({
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"
-                onClick={() => exportCsv(rows.filter((r) => sel.includes(r.id)))}
+                onClick={() =>
+                  exportCsv(rows.filter((r) => sel.includes(r.id)))
+                }
               >
                 <Download size={18} /> Export selected
               </button>
@@ -711,10 +771,15 @@ export default function ScreeningReportsClient({
           </div>
 
           {bconfirm && (
-            <div className="qr-cf bcf" role="group" aria-label="Confirm bulk archive">
+            <div
+              className="qr-cf bcf"
+              role="group"
+              aria-label="Confirm bulk archive"
+            >
               <p>
                 <b>
-                  Archive {eligibleBulkCount} {plural(eligibleBulkCount, "report", "reports")}?
+                  Archive {eligibleBulkCount}{" "}
+                  {plural(eligibleBulkCount, "report", "reports")}?
                 </b>{" "}
                 They stay public with the label “Archived”.
                 {skippedBulkCount > 0 &&
@@ -752,7 +817,8 @@ export default function ScreeningReportsClient({
                   disabled={!eligibleBulkCount}
                   onClick={handleBulkArchive}
                 >
-                  Archive {eligibleBulkCount} {plural(eligibleBulkCount, "report", "reports")}
+                  Archive {eligibleBulkCount}{" "}
+                  {plural(eligibleBulkCount, "report", "reports")}
                 </button>
                 <button
                   type="button"
@@ -772,7 +838,9 @@ export default function ScreeningReportsClient({
 
       <div className="ad-card flush">
         <p className="vh" role="status" aria-live="polite">
-          {rows.length ? `${filtered.length} ${plural(filtered.length, "report", "reports")} shown` : ""}
+          {rows.length
+            ? `${filtered.length} ${plural(filtered.length, "report", "reports")} shown`
+            : ""}
         </p>
 
         {!rows.length ? (
@@ -800,7 +868,11 @@ export default function ScreeningReportsClient({
               Check the spelling, or clear the filters.
             </p>
             <div className="btn-row">
-              <button type="button" className="btn btn-secondary btn-sm" onClick={clearAll}>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={clearAll}
+              >
                 Clear search and filters
               </button>
             </div>
@@ -882,7 +954,8 @@ export default function ScreeningReportsClient({
                         )}
                         {r.issues.length > 0 && (
                           <span className="badge b-warn">
-                            {r.issues.length} {plural(r.issues.length, "blocker", "blockers")}
+                            {r.issues.length}{" "}
+                            {plural(r.issues.length, "blocker", "blockers")}
                           </span>
                         )}
                       </div>
@@ -909,7 +982,8 @@ export default function ScreeningReportsClient({
                           <>
                             <span className={stale ? "old" : ""}>{r.date}</span>
                             <small>
-                              {r.days} {plural(r.days ?? 0, "day", "days")} ago · {r.by}
+                              {r.days} {plural(r.days ?? 0, "day", "days")} ago
+                              · {r.by}
                             </small>
                           </>
                         ) : (
@@ -946,10 +1020,14 @@ export default function ScreeningReportsClient({
 
                     {cf ? (
                       cf.type === "archive" ? (
-                        <div className="qr-cf" role="group" aria-label={`Confirm archiving ${r.sym}`}>
+                        <div
+                          className="qr-cf"
+                          role="group"
+                          aria-label={`Confirm archiving ${r.sym}`}
+                        >
                           <p>
-                            <b>Archive {r.sym}?</b> The report stays public with the label
-                            “Archived”, and links keep working.
+                            <b>Archive {r.sym}?</b> The report stays public with
+                            the label “Archived”, and links keep working.
                           </p>
                           <label className="lbl" htmlFor={`cf-reason-${r.id}`}>
                             Reason
@@ -997,10 +1075,15 @@ export default function ScreeningReportsClient({
                           </div>
                         </div>
                       ) : (
-                        <div className="qr-cf" role="group" aria-label={`Confirm review of ${r.sym}`}>
+                        <div
+                          className="qr-cf"
+                          role="group"
+                          aria-label={`Confirm review of ${r.sym}`}
+                        >
                           <p>
-                            <b>Mark {r.sym} as reviewed?</b> This records today’s date and your
-                            name. It doesn’t change the report.
+                            <b>Mark {r.sym} as reviewed?</b> This records
+                            today’s date and your name. It doesn’t change the
+                            report.
                           </p>
                           <label className="chk">
                             <input
@@ -1012,7 +1095,10 @@ export default function ScreeningReportsClient({
                                 setCfErr(false);
                               }}
                             />
-                            <span>I’ve checked the sources against the latest data period.</span>
+                            <span>
+                              I’ve checked the sources against the latest data
+                              period.
+                            </span>
                           </label>
                           {cfErr && (
                             <p className="fmsg err" role="alert">
@@ -1076,9 +1162,12 @@ export default function ScreeningReportsClient({
                               className="btn btn-ghost btn-sm"
                               onClick={() => {
                                 navigator.clipboard?.writeText(
-                                  `${window.location.origin}/reports/${r.pid}`
+                                  `${window.location.origin}/reports/${r.pid}`,
                                 );
-                                showToast("Public link copied", `/reports/${r.pid}`);
+                                showToast(
+                                  "Public link copied",
+                                  `/reports/${r.pid}`,
+                                );
                               }}
                             >
                               <Link2 size={18} /> Copy public link
@@ -1140,11 +1229,17 @@ export default function ScreeningReportsClient({
                                   <li key={ver.v}>
                                     <span className="vv">v{ver.v}</span>
                                     {ver.kind === "draft" ? (
-                                      <span className="badge b-neutral">Draft</span>
+                                      <span className="badge b-neutral">
+                                        Draft
+                                      </span>
                                     ) : ver.kind === "current" ? (
-                                      <span className="badge b-pos">Current</span>
+                                      <span className="badge b-pos">
+                                        Current
+                                      </span>
                                     ) : (
-                                      <span className="badge b-mist">Superseded</span>
+                                      <span className="badge b-mist">
+                                        Superseded
+                                      </span>
                                     )}
                                     <span className="vd">
                                       {ver.date} · {ver.by}
@@ -1168,12 +1263,15 @@ export default function ScreeningReportsClient({
                                           onClick={() =>
                                             showToast(
                                               `Comparing v${ver.v} with v${nxt.v}`,
-                                              `Version diff for ${r.sym}`
+                                              `Version diff for ${r.sym}`,
                                             )
                                           }
                                         >
                                           Compare with v{nxt.v}
-                                          <span className="vh"> for {r.sym}</span>
+                                          <span className="vh">
+                                            {" "}
+                                            for {r.sym}
+                                          </span>
                                         </button>
                                       )}
                                     </span>
@@ -1182,8 +1280,8 @@ export default function ScreeningReportsClient({
                               })}
                             </ul>
                             <p className="hl-n">
-                              Earlier versions are kept for audit. The public link always shows the
-                              current version.
+                              Earlier versions are kept for audit. The public
+                              link always shows the current version.
                             </p>
                           </div>
                         )}
@@ -1196,7 +1294,8 @@ export default function ScreeningReportsClient({
 
             <div className="pager">
               <div className="pg-info" role="status" aria-live="polite">
-                Showing {from + 1}–{from + pageItems.length} of {filtered.length}
+                Showing {from + 1}–{from + pageItems.length} of{" "}
+                {filtered.length}
                 {isFiltered ? ` (filtered from ${rows.length})` : ""}
               </div>
               <div className="pg-size">

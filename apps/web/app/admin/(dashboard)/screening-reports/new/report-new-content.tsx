@@ -62,7 +62,9 @@ export default function ReportNewContent({
   const [stOpen, setStOpen] = useState(false);
   const [secQuery, setSecQuery] = useState("");
   const [securityId, setSecurityId] = useState("");
-  const [methodologyId, setMethodologyId] = useState(methodologies[0]?.id ?? "");
+  const [methodologyId, setMethodologyId] = useState(
+    methodologies[0]?.id ?? "",
+  );
   const [periodLabel, setPeriodLabel] = useState("FY2025 annual report");
   const [periodStart, setPeriodStart] = useState("");
   const [periodEnd, setPeriodEnd] = useState("");
@@ -93,7 +95,7 @@ export default function ReportNewContent({
       .filter(
         (s) =>
           s.symbol.toLowerCase().includes(q) ||
-          s.name.toLowerCase().includes(q)
+          s.name.toLowerCase().includes(q),
       )
       .slice(0, 12);
   }, [securities, secQuery]);
@@ -172,7 +174,10 @@ export default function ReportNewContent({
           <p className="ad-sub">{subtitle}</p>
         </div>
         <div className="ad-act">
-          <Link href="/admin/screening-reports" className="btn btn-ghost btn-sm">
+          <Link
+            href="/admin/screening-reports"
+            className="btn btn-ghost btn-sm"
+          >
             Cancel
           </Link>
           <button
@@ -188,7 +193,11 @@ export default function ReportNewContent({
       </div>
 
       {error && (
-        <div className="alert a-error flat" role="alert" style={{ marginBottom: 16 }}>
+        <div
+          className="alert a-error flat"
+          role="alert"
+          style={{ marginBottom: 16 }}
+        >
           <AlertTriangle size={20} className="a-ic" />
           <div className="a-body">
             <strong>Could not create report</strong>
@@ -219,7 +228,10 @@ export default function ReportNewContent({
 
       <div className="wz-grid">
         <section className="wz-side">
-          <nav aria-label="Report steps" className={`wz-nav ${stOpen ? "open" : ""}`}>
+          <nav
+            aria-label="Report steps"
+            className={`wz-nav ${stOpen ? "open" : ""}`}
+          >
             <ol className="wz-steps">
               {STEPS.map(([title, desc], idx) => {
                 const n = idx + 1;
@@ -264,7 +276,8 @@ export default function ReportNewContent({
             {step === 1 && (
               <div>
                 <p className="ad-sub">
-                  Pick the security this report is about. Each security has one report per methodology.
+                  Pick the security this report is about. Each security has one
+                  report per methodology.
                 </p>
                 <div className="fld">
                   <label className="lbl" htmlFor="sec-search">
@@ -323,7 +336,11 @@ export default function ReportNewContent({
                 <p className="ad-sub">
                   The methodology sets the ratios and thresholds.
                 </p>
-                <div role="radiogroup" aria-label="Methodology" className="mcards">
+                <div
+                  role="radiogroup"
+                  aria-label="Methodology"
+                  className="mcards"
+                >
                   {methodologies.map((m) => {
                     const sel = methodologyId === m.id;
                     return (
@@ -351,7 +368,9 @@ export default function ReportNewContent({
                             <span>
                               <b>{THR.secs}%</b> or less
                             </span>
-                            <span>Interest-bearing securities ÷ total assets</span>
+                            <span>
+                              Interest-bearing securities ÷ total assets
+                            </span>
                           </span>
                         </span>
                       </button>
@@ -362,7 +381,10 @@ export default function ReportNewContent({
                   <Info size={18} className="a-ic" />
                   <div className="a-body">
                     <strong>Thresholds come from the methodology record</strong>
-                    <p>Results can differ between methodologies, and reports will say so.</p>
+                    <p>
+                      Results can differ between methodologies, and reports will
+                      say so.
+                    </p>
                   </div>
                 </div>
               </div>
@@ -490,7 +512,9 @@ export default function ReportNewContent({
                       id="fin-denk"
                       className="sel"
                       value={denk}
-                      onChange={(e) => setDenk(e.target.value as "assets" | "mcap")}
+                      onChange={(e) =>
+                        setDenk(e.target.value as "assets" | "mcap")
+                      }
                     >
                       <option value="assets">Total assets</option>
                       <option value="mcap">Market capitalisation</option>
@@ -518,13 +542,17 @@ export default function ReportNewContent({
                   <ul className="lvl">
                     {ratios.map((r) => {
                       const w =
-                        r.v === null ? 0 : Math.min(100, (r.v / (r.thr * 2)) * 100);
+                        r.v === null
+                          ? 0
+                          : Math.min(100, (r.v / (r.thr * 2)) * 100);
                       return (
                         <li key={r.label} className="lv">
                           <div className="lv-t">
                             <b>{r.label}</b>
                             {r.v === null ? (
-                              <span className="badge b-neutral">Needs input</span>
+                              <span className="badge b-neutral">
+                                Needs input
+                              </span>
                             ) : r.pass ? (
                               <span className="badge b-pos">
                                 <CheckCircle2 size={14} /> Within limit
@@ -543,7 +571,9 @@ export default function ReportNewContent({
                           </div>
                           <div className="lv-b" aria-hidden="true">
                             <i
-                              className={r.v === null ? "" : r.pass ? "ok" : "over"}
+                              className={
+                                r.v === null ? "" : r.pass ? "ok" : "over"
+                              }
                               style={{ width: `${w}%` }}
                             />
                             <u style={{ left: "50%" }} />
@@ -593,8 +623,10 @@ export default function ReportNewContent({
                         onChange={(e) =>
                           setSources((prev) =>
                             prev.map((item, i) =>
-                              i === idx ? { ...item, label: e.target.value } : item
-                            )
+                              i === idx
+                                ? { ...item, label: e.target.value }
+                                : item,
+                            ),
                           )
                         }
                         placeholder="e.g. FY2025 10-K"
@@ -608,8 +640,10 @@ export default function ReportNewContent({
                         onChange={(e) =>
                           setSources((prev) =>
                             prev.map((item, i) =>
-                              i === idx ? { ...item, url: e.target.value } : item
-                            )
+                              i === idx
+                                ? { ...item, url: e.target.value }
+                                : item,
+                            ),
                           )
                         }
                         placeholder="https://..."
@@ -654,8 +688,8 @@ export default function ReportNewContent({
                       : "Not selected"}
                   </strong>{" "}
                   · Methodology:{" "}
-                  <strong>{selectedMeth?.name ?? "Not selected"}</strong> · Period:{" "}
-                  <strong>{periodLabel || "—"}</strong>
+                  <strong>{selectedMeth?.name ?? "Not selected"}</strong> ·
+                  Period: <strong>{periodLabel || "—"}</strong>
                 </p>
                 <p>{resSummary || "No summary explanation entered yet."}</p>
               </div>
@@ -669,7 +703,9 @@ export default function ReportNewContent({
                     checked={qa[0]}
                     onChange={(e) => setQa([e.target.checked, qa[1], qa[2]])}
                   />
-                  <span>I have verified the security and methodology selection.</span>
+                  <span>
+                    I have verified the security and methodology selection.
+                  </span>
                 </label>
                 <label className="chk">
                   <input
@@ -677,7 +713,9 @@ export default function ReportNewContent({
                     checked={qa[1]}
                     onChange={(e) => setQa([qa[0], e.target.checked, qa[2]])}
                   />
-                  <span>Financial inputs and sources are ready for review.</span>
+                  <span>
+                    Financial inputs and sources are ready for review.
+                  </span>
                 </label>
               </div>
             )}

@@ -2,13 +2,26 @@ import type { PublicReport } from "@sahihfolio/shared";
 import { Badge, Card, DisclaimerBanner } from "@sahihfolio/ui";
 
 const dash = "—";
-const fmtDate = (d?: string) => (d ? new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : dash);
+const fmtDate = (d?: string) =>
+  d
+    ? new Date(d).toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      })
+    : dash;
 
 function Missing({ children }: { children: React.ReactNode }) {
   return <p className="report-missing">Missing in draft: {children}</p>;
 }
 
-export function ReportView({ report, mode }: { report: PublicReport; mode: "public" | "preview" }) {
+export function ReportView({
+  report,
+  mode,
+}: {
+  report: PublicReport;
+  mode: "public" | "preview";
+}) {
   const preview = mode === "preview";
   const ba = report.businessActivity;
 
@@ -16,18 +29,26 @@ export function ReportView({ report, mode }: { report: PublicReport; mode: "publ
     <article className="report" aria-labelledby="report-title">
       <header>
         <h1 id="report-title">{report.security.name}</h1>
-        <p>{report.security.symbol} · {report.security.exchange} · {report.security.assetType} · {report.security.countryCode}</p>
+        <p>
+          {report.security.symbol} · {report.security.exchange} ·{" "}
+          {report.security.assetType} · {report.security.countryCode}
+        </p>
         <dl>
-          <dt>Methodology</dt><dd>{report.methodology.name}</dd>
-          <dt>Data period</dt><dd>{report.dataPeriod.label ?? dash}</dd>
-          <dt>Last reviewed</dt><dd>{fmtDate(report.reviewedAt)}</dd>
-          <dt>Version</dt><dd>v{report.version}</dd>
+          <dt>Methodology</dt>
+          <dd>{report.methodology.name}</dd>
+          <dt>Data period</dt>
+          <dd>{report.dataPeriod.label ?? dash}</dd>
+          <dt>Last reviewed</dt>
+          <dd>{fmtDate(report.reviewedAt)}</dd>
+          <dt>Version</dt>
+          <dd>v{report.version}</dd>
         </dl>
       </header>
 
       {report.isStale && (
         <p role="note">
-          This report was last reviewed on {fmtDate(report.reviewedAt)}. Screening inputs and methodologies can change.
+          This report was last reviewed on {fmtDate(report.reviewedAt)}.
+          Screening inputs and methodologies can change.
         </p>
       )}
 
@@ -37,33 +58,65 @@ export function ReportView({ report, mode }: { report: PublicReport; mode: "publ
           <>
             <p>{ba.summary}</p>
             {ba.nonPermissibleRevenuePercent !== undefined && (
-              <p>Estimated non-permissible revenue: {ba.nonPermissibleRevenuePercent}%{ba.calculationBasis ? ` · Basis: ${ba.calculationBasis}` : ""}</p>
+              <p>
+                Estimated non-permissible revenue:{" "}
+                {ba.nonPermissibleRevenuePercent}%
+                {ba.calculationBasis ? ` · Basis: ${ba.calculationBasis}` : ""}
+              </p>
             )}
             {!!ba.nonPermissibleActivities?.length && (
-              <ul>{ba.nonPermissibleActivities.map((a) => <li key={a}>{a}</li>)}</ul>
+              <ul>
+                {ba.nonPermissibleActivities.map((a) => (
+                  <li key={a}>{a}</li>
+                ))}
+              </ul>
             )}
           </>
-        ) : preview ? <Missing>business-activity summary</Missing> : null}
+        ) : preview ? (
+          <Missing>business-activity summary</Missing>
+        ) : null}
       </section>
 
       <section aria-labelledby="fr-h">
         <h2 id="fr-h">Financial ratios</h2>
         {report.financialRatios.length ? (
           <table>
-            <thead><tr><th>Ratio</th><th>Value</th><th>Threshold</th><th>Formula</th><th>Result</th></tr></thead>
+            <thead>
+              <tr>
+                <th>Ratio</th>
+                <th>Value</th>
+                <th>Threshold</th>
+                <th>Formula</th>
+                <th>Result</th>
+              </tr>
+            </thead>
             <tbody>
               {report.financialRatios.map((x) => (
                 <tr key={x.key}>
                   <th scope="row">{x.label}</th>
-                  <td>{x.value ?? dash}{x.unit === "percent" ? "%" : ""}</td>
-                  <td>≤ {x.threshold}{x.unit === "percent" ? "%" : ""}</td>
+                  <td>
+                    {x.value ?? dash}
+                    {x.unit === "percent" ? "%" : ""}
+                  </td>
+                  <td>
+                    ≤ {x.threshold}
+                    {x.unit === "percent" ? "%" : ""}
+                  </td>
                   <td>{x.formula}</td>
-                  <td>{x.passes === undefined ? "Insufficient data" : x.passes ? "Pass" : "Does not pass"}</td>
+                  <td>
+                    {x.passes === undefined
+                      ? "Insufficient data"
+                      : x.passes
+                        ? "Pass"
+                        : "Does not pass"}
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
-        ) : preview ? <Missing>calculated ratios</Missing> : null}
+        ) : preview ? (
+          <Missing>calculated ratios</Missing>
+        ) : null}
       </section>
 
       <section aria-labelledby="ev-h">
@@ -72,26 +125,45 @@ export function ReportView({ report, mode }: { report: PublicReport; mode: "publ
           report.sources.map((s) => (
             <Card key={s.url}>
               <h3>{s.label}</h3>
-              <p>{s.sourceType.replace(/_/g, " ")} · Retrieved {fmtDate(s.retrievedAt)} · Confidence: {s.confidence ?? dash}</p>
-              <p>Reviewed by {report.reviewedBy ?? dash} on {fmtDate(report.reviewedAt)}</p>
-              <a href={s.url} rel="noopener noreferrer" target="_blank">View source</a>
+              <p>
+                {s.sourceType.replace(/_/g, " ")} · Retrieved{" "}
+                {fmtDate(s.retrievedAt)} · Confidence: {s.confidence ?? dash}
+              </p>
+              <p>
+                Reviewed by {report.reviewedBy ?? dash} on{" "}
+                {fmtDate(report.reviewedAt)}
+              </p>
+              <a href={s.url} rel="noopener noreferrer" target="_blank">
+                View source
+              </a>
             </Card>
           ))
-        ) : preview ? <Missing>at least one source</Missing> : null}
+        ) : preview ? (
+          <Missing>at least one source</Missing>
+        ) : null}
       </section>
 
       <section aria-labelledby="lim-h">
         <h2 id="lim-h">Limitations</h2>
-        <ul>{report.limitations.map((l) => <li key={l}>{l}</li>)}</ul>
+        <ul>
+          {report.limitations.map((l) => (
+            <li key={l}>{l}</li>
+          ))}
+        </ul>
       </section>
 
       <section aria-label="Report actions">
         {/* Save, copy link, request update; inert in preview */}
-        <button type="button" disabled={preview}>Save report</button>
-        <button type="button" disabled={preview}>Copy link</button>
-        <button type="button" disabled={preview}>Request update</button>
+        <button type="button" disabled={preview}>
+          Save report
+        </button>
+        <button type="button" disabled={preview}>
+          Copy link
+        </button>
+        <button type="button" disabled={preview}>
+          Request update
+        </button>
       </section>
-
     </article>
   );
 }

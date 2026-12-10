@@ -31,7 +31,5 @@ export default async function NewScreeningReportPage() {
       .orderBy(asc(screeningMethodologies.name)),
   ]);
 
-  return (
-    <ReportNewContent securities={secRows} methodologies={methRows} />
-  );
+  return <ReportNewContent securities={secRows} methodologies={methRows} />;
 }

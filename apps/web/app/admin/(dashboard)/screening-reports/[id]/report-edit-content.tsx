@@ -73,7 +73,9 @@ export default function ReportEditContent({
       });
       setSaveMsg("Draft changes saved.");
     } catch (err) {
-      setSaveErr(err instanceof Error ? err.message : "Failed to save changes.");
+      setSaveErr(
+        err instanceof Error ? err.message : "Failed to save changes.",
+      );
     } finally {
       setSaving(false);
     }
@@ -97,17 +99,18 @@ export default function ReportEditContent({
             {report.securitySymbol} — {report.securityName}
           </h1>
           <p className="ad-sub">
-            {report.securityAssetType.toUpperCase()} · {report.securityExchange} ·{" "}
-            {report.methodologyName} · <code>{report.publicId}</code>
+            {report.securityAssetType.toUpperCase()} · {report.securityExchange}{" "}
+            · {report.methodologyName} · <code>{report.publicId}</code>
           </p>
           <p className="sumline">
             <span
-              className={`badge ${report.status === "published"
+              className={`badge ${
+                report.status === "published"
                   ? "b-pos"
                   : report.status === "draft"
                     ? "b-neutral"
                     : "b-mist"
-                }`}
+              }`}
             >
               {report.status}
             </span>{" "}
@@ -138,7 +141,11 @@ export default function ReportEditContent({
       </div>
 
       {saveMsg && (
-        <div className="alert a-success flat" role="status" style={{ marginBottom: 16 }}>
+        <div
+          className="alert a-success flat"
+          role="status"
+          style={{ marginBottom: 16 }}
+        >
           <CheckCircle2 size={18} className="a-ic" />
           <div className="a-body">
             <strong>Saved</strong>
@@ -148,7 +155,11 @@ export default function ReportEditContent({
       )}
 
       {saveErr && (
-        <div className="alert a-error flat" role="alert" style={{ marginBottom: 16 }}>
+        <div
+          className="alert a-error flat"
+          role="alert"
+          style={{ marginBottom: 16 }}
+        >
           <AlertTriangle size={18} className="a-ic" />
           <div className="a-body">
             <strong>Save failed</strong>
@@ -197,7 +208,10 @@ export default function ReportEditContent({
           </div>
           <div>
             <h3 className="ad-h3">Business activity</h3>
-            <p>{report.businessActivitySummary || "No business activity summary yet."}</p>
+            <p>
+              {report.businessActivitySummary ||
+                "No business activity summary yet."}
+            </p>
           </div>
           <div>
             <h3 className="ad-h3">Sources ({report.sources.length})</h3>
@@ -282,20 +296,25 @@ export default function ReportEditContent({
               <li key={v.id}>
                 <span className="vv">v{v.version}</span>
                 <span
-                  className={`badge ${v.status === "published"
+                  className={`badge ${
+                    v.status === "published"
                       ? "b-pos"
                       : v.status === "draft"
                         ? "b-neutral"
                         : "b-mist"
-                    }`}
+                  }`}
                 >
                   {v.status}
                 </span>
                 <span className="vd">
-                  {v.reviewedAt ?? "Not reviewed"} · {v.reviewedBy ?? "Unassigned"}
+                  {v.reviewedAt ?? "Not reviewed"} ·{" "}
+                  {v.reviewedBy ?? "Unassigned"}
                 </span>
                 <span className="va">
-                  <Link href={`/admin/screening-reports/${v.id}`} className="link-btn">
+                  <Link
+                    href={`/admin/screening-reports/${v.id}`}
+                    className="link-btn"
+                  >
                     Open
                   </Link>
                 </span>
