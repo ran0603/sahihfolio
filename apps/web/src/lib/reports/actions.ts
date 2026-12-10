@@ -1,10 +1,12 @@
 "use server";
 
 import {
+  auditLogs,
   db,
   screeningReports as r,
   securities,
   screeningMethodologies as m,
+  user,
 } from "@sahihfolio/database";
 import {
   createReportDraftSchema,
@@ -384,4 +386,27 @@ export async function getReportVersions(securityId: string, methodologyId: strin
       ),
     )
     .orderBy(desc(r.version));
+}
+
+
+export async function getReportAuditEvents(reportId: string) {
+  await requireAdminRole("viewer");
+  return db
+    .select({
+      id: auditLogs.id,
+      action: auditLogs.action,
+      changedFields: auditLogs.changedFields,
+      createdAt: auditLogs.createdAt,
+      actorName: user.name,
+      actorEmail: user.email,
+    })
+    .from(auditLogs)
+    .leftJoin(user, eq(auditLogs.actorId, user.id))
+    .where(
+      and(
+        eq(auditLogs.entityType, "screening_report"),
+        eq(auditLogs.entityId, reportId),
+      ),
+    )
+    .orderBy(desc(auditLogs.createdAt));
 }
