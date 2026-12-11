@@ -39,7 +39,8 @@ export function ReportView({
 
       {report.isStale && (
         <p role="note">
-          This report was last reviewed on {report.reviewedAt ? getDateString(report.reviewedAt) : dash}.
+          This report was last reviewed on{" "}
+          {report.reviewedAt ? getDateString(report.reviewedAt) : dash}.
           Screening inputs and methodologies can change.
         </p>
       )}
@@ -119,7 +120,8 @@ export function ReportView({
               <h3>{s.label}</h3>
               <p>
                 {s.sourceType.replace(/_/g, " ")} · Retrieved{" "}
-                {s.retrievedAt ? getDateString(s.retrievedAt) : dash} · Confidence: {s.confidence ?? dash}
+                {s.retrievedAt ? getDateString(s.retrievedAt) : dash} ·
+                Confidence: {s.confidence ?? dash}
               </p>
               <p>
                 Reviewed by {report.reviewedBy ?? dash} on{" "}

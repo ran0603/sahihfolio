@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { PublicReport } from "@sahihfolio/shared";
 import { getDateString } from "src/lib/date-utils";
+import { track } from "src/lib/analytics";
 
 const BROWSE_TYPES = [
   { value: "all", label: "All", count: 10 },
@@ -128,6 +129,14 @@ export function BrowseReports({
                 data-act="open-report"
                 data-sym={report.sym}
                 aria-label={report.ariaLabel}
+                onClick={() =>
+                  track("security_selected_from_browse", {
+                    symbol: report.sym,
+                    asset_type: report.type,
+                    meta: report.meta,
+                    review_meta: report.reviewMeta,
+                  })
+                }
               >
                 <span className="qm">
                   <b>

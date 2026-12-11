@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Check,
   ChevronRight,
@@ -12,7 +12,18 @@ import {
 } from "lucide-react";
 import { PublicReport } from "@sahihfolio/shared";
 import { getDateString } from "src/lib/date-utils";
+import { track } from "src/lib/analytics";
 // import Link from "next/link";
+
+type PublishReport = {
+  sym: string;
+  name: string;
+  meta: string;
+  reviewMeta: string;
+  ariaLabel: string;
+  type: string;
+  badges: Array<{ variant: BadgeVariant; label: string }>;
+};
 
 const SECURITY_TYPES = [
   { value: "all", label: "All" },
@@ -61,6 +72,8 @@ export function HeroSearch({
 }) {
   const [query, setQuery] = useState("");
   const [selectedType, setSelectedType] = useState<string>("all");
+  const [selectedSecurity, setSelectedSecurity] =
+    useState<PublishReport | null>(null);
 
   const publishedReports = publicReports.map((publicReport) => ({
     sym: publicReport.security.symbol,
@@ -88,6 +101,20 @@ export function HeroSearch({
               report.reviewMeta.toLowerCase().includes(query.toLowerCase())),
         )
       : [];
+
+  useEffect(() => {
+    if (query.length > 0) {
+      track("screening_search_started");
+      if (selectedSecurity) {
+        track("security_selected", {
+          symbol: selectedSecurity.sym,
+          asset_type: selectedSecurity.type,
+          meta: selectedSecurity.meta,
+          review_meta: selectedSecurity.reviewMeta,
+        });
+      }
+    }
+  }, []);
 
   return (
     <div className="hero-card">
@@ -128,6 +155,13 @@ export function HeroSearch({
               onChange={(e) => setQuery(e.target.value)}
               aria-describedby="s9-h"
               aria-controls="s9-p"
+              onBlur={() =>
+                track("screening_search_submitted", {
+                  result_count: filteredReports.length,
+                  has_results: filteredReports.length > 0,
+                  query_length: query.length,
+                })
+              }
             />
           </div>
           <div className="seg-row">
@@ -189,6 +223,9 @@ export function HeroSearch({
                       data-act="open-report"
                       data-sym={report.sym}
                       aria-label={report.ariaLabel}
+                      onClick={() => {
+                        setSelectedSecurity(report);
+                      }}
                     >
                       <span className="qm">
                         <b>

@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { BrowseReports } from "./components/BrowseReports";
 import { HeroSearch } from "./components/HeroSearch";
-import { RequestSecurityForm } from "./components/RequestSecurityForm";
+// import { RequestSecurityForm } from "./components/RequestSecurityForm";
 import { getAllReports } from "src/lib/reports/actions";
 import { toPublicReport } from "@sahihfolio/shared";
 

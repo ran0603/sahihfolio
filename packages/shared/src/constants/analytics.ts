@@ -9,6 +9,9 @@ export const ANALYTICS_EVENTS = {
   SCREENING_METHODOLOGY_EXPANDED: "screening_methodology_expanded",
   EMAIL_CAPTURED: "email_captured",
   REPORT_SHARED: "report_shared",
+  SCREENING_SEARCH_STARTED: "screening_search_started",
+  SCREENING_SEARCH_COMPLETED: "screening_search_completed",
+  SECURITY_SELECTED: "security_selected",
 } as const;
 
 export type AnalyticsEvent =
