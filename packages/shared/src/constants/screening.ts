@@ -17,15 +17,15 @@ export const DEFAULT_LIMITATIONS: string[] = [
   "Verify the latest provider or scholarly guidance before acting.",
 ];
 export const RESULT_LABELS = {
-  screened_compliant: { label: "Meets selected criteria", tone: "moss" },
+  screened_compliant: { label: "Meets selected criteria", tone: "pos" },
   screened_non_compliant: {
     label: "Does not meet selected criteria",
-    tone: "amber",
+    tone: "warn",
   },
   methodology_dependent: { label: "Varies by methodology", tone: "sand" },
-  insufficient_data: { label: "Insufficient verified data", tone: "slate" },
-  under_review: { label: "Under review", tone: "mist" },
-  archived: { label: "Archived", tone: "mist" },
+  insufficient_data: { label: "Insufficient verified data", tone: "neutral" },
+  under_review: { label: "Under review", tone: "warn" },
+  archived: { label: "Archived", tone: "neutral" },
 } as const;
 
 export const STALE_AFTER_DAYS = 90;

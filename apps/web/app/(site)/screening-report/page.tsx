@@ -13,6 +13,7 @@ import {
 import { BrowseReports } from "./components/BrowseReports";
 import { HeroSearch } from "./components/HeroSearch";
 import { RequestSecurityForm } from "./components/RequestSecurityForm";
+import { getAllReports } from "src/lib/reports/actions";
 
 const REPORT_COVERS = [
   {
@@ -122,13 +123,15 @@ const METHODOLOGY_THRESHOLDS = [
   { label: "Interest-bearing securities", value: "≤ 30%" },
 ] as const;
 
-export default function ScreeningReportPage() {
+export default async function ScreeningReportPage() {
+  const reports = await getAllReports()
+
   return (
     <main>
       <div className="wrap" data-view="">
         <div className="srp">
           <HeroSearch />
-          <BrowseReports />
+          <BrowseReports reports={reports} />
           <section data-m="contents" className="">
             <div className="sec-h">
               <div>

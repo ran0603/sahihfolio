@@ -9,6 +9,8 @@ import {
   Minus,
   TriangleAlert,
 } from "lucide-react";
+import { ScreeningReport, toPublicReport } from "@sahihfolio/shared";
+import { getDateString } from "src/lib/date-utils";
 
 const BROWSE_TYPES = [
   { value: "all", label: "All", count: 10 },
@@ -18,84 +20,6 @@ const BROWSE_TYPES = [
 ] as const;
 
 type BadgeVariant = "b-pos" | "b-warn" | "b-neutral" | "b-sand";
-
-interface ReportBadge {
-  variant: BadgeVariant;
-  label: string;
-}
-
-interface PublishedReport {
-  sym: string;
-  name: string;
-  meta: string;
-  reviewMeta: string;
-  ariaLabel: string;
-  type: "stock" | "etf" | "reit";
-  badges: ReportBadge[];
-}
-
-const PUBLISHED_REPORTS: PublishedReport[] = [
-  {
-    sym: "EXMP",
-    name: "Example Corp",
-    meta: "NASDAQ · United States · Stock · US0000000010",
-    reviewMeta: "AAOIFI-aligned · FY2025 annual report · Reviewed 1 Oct 2026",
-    ariaLabel: "Example Corp (EXMP), Meets selected criteria",
-    type: "stock",
-    badges: [{ variant: "b-pos", label: "Meets selected criteria" }],
-  },
-  {
-    sym: "DEMO",
-    name: "Demo Holdings",
-    meta: "LSE · United Kingdom · Stock · GB0000000022",
-    reviewMeta: "AAOIFI-aligned · FY2025 annual report · Reviewed 1 Oct 2026",
-    ariaLabel: "Demo Holdings (DEMO), Does not meet selected criteria",
-    type: "stock",
-    badges: [{ variant: "b-warn", label: "Does not meet selected criteria" }],
-  },
-  {
-    sym: "TEST",
-    name: "Test Logistics",
-    meta: "SGX · Singapore · Stock · SG0000000033",
-    reviewMeta:
-      "AAOIFI-aligned · Data period unavailable · Reviewed 1 Oct 2026",
-    ariaLabel: "Test Logistics (TEST), Insufficient verified data",
-    type: "stock",
-    badges: [{ variant: "b-neutral", label: "Insufficient verified data" }],
-  },
-  {
-    sym: "SAMP",
-    name: "Sample Motors",
-    meta: "NYSE · United States · Stock · US0000000044",
-    reviewMeta:
-      "Result differs by methodology · FY2025 annual report · Reviewed 1 Oct 2026",
-    ariaLabel: "Sample Motors (SAMP), Varies by methodology",
-    type: "stock",
-    badges: [{ variant: "b-sand", label: "Varies by methodology" }],
-  },
-  {
-    sym: "ETFX",
-    name: "Sample Global Equity ETF",
-    meta: "NYSE Arca · United States · ETF · US0000000052",
-    reviewMeta:
-      "AAOIFI-aligned · Holdings as of 30 Sep 2026 · Reviewed 1 Oct 2026",
-    ariaLabel: "Sample Global Equity ETF (ETFX), Meets selected criteria",
-    type: "etf",
-    badges: [{ variant: "b-pos", label: "Meets selected criteria" }],
-  },
-  {
-    sym: "EXTL",
-    name: "Example Telco",
-    meta: "IDX · Indonesia · Stock · ID0000000066",
-    reviewMeta: "AAOIFI-aligned · FY2025 annual report · Reviewed 28 Jun 2026",
-    ariaLabel: "Example Telco (EXTL), Meets selected criteria",
-    type: "stock",
-    badges: [
-      { variant: "b-pos", label: "Meets selected criteria" },
-      { variant: "b-warn", label: "Needs review" },
-    ],
-  },
-];
 
 function BadgeIcon({ variant }: { variant: BadgeVariant }) {
   switch (variant) {
@@ -128,13 +52,28 @@ function BadgeIcon({ variant }: { variant: BadgeVariant }) {
   }
 }
 
-export function BrowseReports() {
+export function BrowseReports({ reports }: { reports: Array<ScreeningReport> }) {
   const [selectedType, setSelectedType] = useState<string>("all");
+  const publicReports = reports.map((report) => toPublicReport(report, report.security, report.methodology));
+
+  console.log(publicReports)
+
+  const publishedReports = publicReports.map((publicReport) =>
+  ({
+    sym: publicReport.security.symbol,
+    name: publicReport.security.name,
+    meta: `${publicReport.security?.exchange} · ${publicReport.security?.countryCode} · ${publicReport.security?.assetType.toString().toUpperCase().replace("_", " ")}`,
+    reviewMeta: `${publicReport.methodology?.slug === "aaoifi" ? "AAOIFI-aligned" : "Result differs by methodology"} · ${publicReport.dataPeriod.label}${publicReport.reviewedAt ? ` · Reviewed ${getDateString(publicReport.reviewedAt)}` : ""}`,
+    ariaLabel: `${publicReport.security?.name} (${publicReport.security?.symbol}), ${publicReport.resultLabel}`,
+    type: publicReport.security.assetType.toLowerCase().replaceAll("_", " "),
+    badges: [{ variant: `b-${publicReport.resultTone}` as BadgeVariant, label: `${publicReport.resultLabel}` }]
+  })
+  )
 
   const filteredReports =
     selectedType === "all"
-      ? PUBLISHED_REPORTS
-      : PUBLISHED_REPORTS.filter((report) => report.type === selectedType);
+      ? publishedReports
+      : publishedReports.filter((report) => report.type === selectedType);
 
   return (
     <section data-m="browse" className="browse">

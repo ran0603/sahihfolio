@@ -10,8 +10,6 @@ const SECURITY_TYPES = [
   { value: "reit", label: "REITs" },
 ] as const;
 
-const SAMPLE_TICKERS = ["EXMP", "DEMO", "TEST"] as const;
-
 export function HeroSearch() {
   const [query, setQuery] = useState("");
   const [selectedType, setSelectedType] = useState<string>("all");
@@ -99,23 +97,6 @@ export function HeroSearch() {
             </span>
           </p>
         </form>
-      </section>
-      <section id="s9-pn" aria-live="off" data-m="panel" className="qpanel">
-        <div className="chip-row">
-          <span>Sample reports:</span>
-          {SAMPLE_TICKERS.map((ticker) => (
-            <button
-              key={ticker}
-              type="button"
-              className="chip"
-              data-act="fill"
-              data-v={ticker}
-              onClick={() => setQuery(ticker)}
-            >
-              {ticker}
-            </button>
-          ))}
-        </div>
       </section>
     </div>
   );

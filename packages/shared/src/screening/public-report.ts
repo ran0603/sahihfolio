@@ -4,42 +4,31 @@ import {
   PUBLIC_DISCLAIMER,
 } from "../constants/screening";
 import { RatioResult } from "../schemas";
+import { BusinessActivityAssessment, Methodology, MethodologySummary, ScreeningReport, Security, SecuritySummary } from "../types";
 
 export type PublicReport = {
   publicId: string;
   version: number;
   status: "draft" | "published" | "archived";
-  security: {
-    symbol: string;
-    name: string;
-    exchange: string;
-    assetType: string;
-    countryCode: string;
-  };
-  methodology: { name: string; sourceUrl: string };
+  security: SecuritySummary;
+  methodology: MethodologySummary;
   result: keyof typeof RESULT_LABELS;
   resultLabel: string;
-  resultTone: string;
-  dataPeriod: { label?: string; startDate?: string; endDate?: string };
-  businessActivity: {
-    summary?: string;
-    nonPermissibleActivities?: string[];
-    nonPermissibleRevenuePercent?: number;
-    calculationBasis?: string;
-    notes?: string;
-  };
+  resultTone: "pos" | "warn" | "neutral" | "sand";
+  dataPeriod: { label: string; startDate?: string; endDate?: string };
+  businessActivity: BusinessActivityAssessment;
   financialRatios: RatioResult[];
   sources: {
     label: string;
     url: string;
     sourceType: string;
-    retrievedAt: string;
+    retrievedAt: string | Date;
     confidence?: string;
   }[];
   editorialNotes?: string;
   limitations: string[];
   reviewedBy?: string;
-  reviewedAt?: string;
+  reviewedAt?: string | Date;
   isStale: boolean;
   disclaimer: string;
 };
@@ -48,9 +37,9 @@ const iso = (d?: Date | string | null) =>
   d ? new Date(d).toISOString() : undefined;
 
 export function toPublicReport(
-  report: any,
-  security: any,
-  methodology: any,
+  report: ScreeningReport,
+  security: SecuritySummary,
+  methodology: MethodologySummary,
   now = new Date(),
 ): PublicReport {
   const meta =
@@ -64,20 +53,14 @@ export function toPublicReport(
   return {
     publicId: report.publicId,
     version: report.version,
-    status: report.status,
-    security: {
-      symbol: security.symbol,
-      name: security.name,
-      exchange: security.exchange,
-      assetType: security.assetType,
-      countryCode: security.countryCode,
-    },
-    methodology: { name: methodology.name, sourceUrl: methodology.sourceUrl },
-    result: report.result,
+    status: report.status as "draft" | "published" | "archived",
+    security: security,
+    methodology: methodology,
+    result: report.result as keyof typeof RESULT_LABELS,
     resultLabel: meta.label,
     resultTone: meta.tone,
     dataPeriod: {
-      label: report.dataPeriod?.label,
+      label: report.dataPeriod.label,
       startDate: iso(report.dataPeriod?.startDate),
       endDate: iso(report.dataPeriod?.endDate),
     },
