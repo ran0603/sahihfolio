@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { PublicReport } from "@sahihfolio/shared";
 import { getDateString } from "src/lib/date-utils";
+import Link from "next/link";
 
 const SECURITY_TYPES = [
   { value: "all", label: "All" },
@@ -20,7 +21,7 @@ const SECURITY_TYPES = [
   { value: "reit", label: "REITs" },
 ] as const;
 
-type BadgeVariant = "b-pos" | "b-warn" | "b-neutral" | "b-sand";
+type BadgeVariant = "b-pos" | "b-warn" | "b-neutral" | "b-sand" | "b-mist";
 
 function BadgeIcon({ variant }: { variant: BadgeVariant }) {
   switch (variant) {
@@ -172,54 +173,80 @@ export function HeroSearch({
           </p>
         </form>
       </section>
-      {filteredReports.length > 0 && (
-        <section data-m="panel" className="qpanel" id="s9-pn">
-          <p className="q-count" aria-live="polite">
-            {filteredReports.length} reports for “{query}”
-          </p>
-          <div className="q-panel">
-            <ul className="q-ul" id="s9-p">
-              {filteredReports.map((report) => (
-                <li key={report.sym}>
-                  <button
-                    type="button"
-                    className="qrow"
-                    data-act="open-report"
-                    data-sym={report.sym}
-                    aria-label={report.ariaLabel}
-                  >
-                    <span className="qm">
-                      <b>
-                        {report.name}{" "}
-                        <span className="muted">· {report.sym}</span>
-                      </b>
-                      <small>{report.meta}</small>
-                      <small>{report.reviewMeta}</small>
-                    </span>
-                    <span className="qb">
-                      {report.badges.map((badge) => (
-                        <span
-                          key={badge.label}
-                          className={`badge ${badge.variant}`}
-                        >
-                          <BadgeIcon variant={badge.variant} />
-                          {badge.label}
-                        </span>
-                      ))}
-                    </span>
-                    <ChevronRight
-                      className="ic"
-                      size={18}
-                      strokeWidth={1.5}
-                      aria-hidden="true"
-                    />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-      )}
+      {query.length > 0 &&
+        (filteredReports.length > 0 ? (
+          <section data-m="panel" className="qpanel" id="s9-pn">
+            <p className="q-count" aria-live="polite">
+              {filteredReports.length} reports for “{query}”
+            </p>
+            <div className="q-panel">
+              <ul className="q-ul" id="s9-p">
+                {filteredReports.map((report) => (
+                  <li key={report.sym}>
+                    <button
+                      type="button"
+                      className="qrow"
+                      data-act="open-report"
+                      data-sym={report.sym}
+                      aria-label={report.ariaLabel}
+                    >
+                      <span className="qm">
+                        <b>
+                          {report.name}{" "}
+                          <span className="muted">· {report.sym}</span>
+                        </b>
+                        <small>{report.meta}</small>
+                        <small>{report.reviewMeta}</small>
+                      </span>
+                      <span className="qb">
+                        {report.badges.map((badge) => (
+                          <span
+                            key={badge.label}
+                            className={`badge ${badge.variant}`}
+                          >
+                            <BadgeIcon variant={badge.variant} />
+                            {badge.label}
+                          </span>
+                        ))}
+                      </span>
+                      <ChevronRight
+                        className="ic"
+                        size={18}
+                        strokeWidth={1.5}
+                        aria-hidden="true"
+                      />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        ) : (
+          <section data-m="panel" className="qpanel" id="s9-pn">
+            <p className="vh" role="status">
+              No reports found.
+            </p>
+            <div className="q-panel">
+              <div className="q-none">
+                <p>
+                  <b>No published report for "{query}" yet.</b>
+                </p>
+                <p className="muted">
+                  We publish a small number of fully sourced reports instead of
+                  thin pages. Check the spelling or try the ticker, or ask us to
+                  prioritize this one.
+                </p>
+                <Link
+                  href="#request-report"
+                  className="btn btn-secondary btn-sm"
+                  data-act="request-report"
+                >
+                  Request this report
+                </Link>
+              </div>
+            </div>
+          </section>
+        ))}
     </div>
   );
 }

@@ -5,15 +5,12 @@ import {
   Check,
   ChevronRight,
   CircleCheck,
+  Clock,
   Info,
   Minus,
   TriangleAlert,
 } from "lucide-react";
-import {
-  PublicReport,
-  ScreeningReport,
-  toPublicReport,
-} from "@sahihfolio/shared";
+import { PublicReport } from "@sahihfolio/shared";
 import { getDateString } from "src/lib/date-utils";
 
 const BROWSE_TYPES = [
@@ -23,7 +20,7 @@ const BROWSE_TYPES = [
   { value: "reit", label: "REITs", count: 1 },
 ] as const;
 
-type BadgeVariant = "b-pos" | "b-warn" | "b-neutral" | "b-sand";
+type BadgeVariant = "b-pos" | "b-warn" | "b-neutral" | "b-sand" | "b-mist";
 
 function BadgeIcon({ variant }: { variant: BadgeVariant }) {
   switch (variant) {
@@ -52,6 +49,10 @@ function BadgeIcon({ variant }: { variant: BadgeVariant }) {
     case "b-sand":
       return (
         <Info className="ic" size={14} strokeWidth={1.5} aria-hidden="true" />
+      );
+    case "b-mist":
+      return (
+        <Clock className="ic" size={14} strokeWidth={1.5} aria-hidden="true" />
       );
   }
 }

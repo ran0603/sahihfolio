@@ -9,7 +9,7 @@ export function RequestSecurityForm() {
   const [agreeEmail, setAgreeEmail] = useState(false);
 
   return (
-    <section data-m="request" className="card2">
+    <section id="request-report" data-m="request" className="card2">
       <h3>Don’t see a security?</h3>
       <p>
         Ask us to prioritize a report. We publish a small number of fully

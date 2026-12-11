@@ -46,7 +46,12 @@ export function SiteFooter() {
     );
   }
 
-  if (pathname === "/disclosures" || pathname?.startsWith("/disclosures/")) {
+  if (
+    pathname === "/disclosures" ||
+    pathname?.startsWith("/disclosures/") ||
+    pathname === "/screening-report" ||
+    pathname?.startsWith("/screening-report/")
+  ) {
     return (
       <footer className="pfoot">
         <div className="wrap">

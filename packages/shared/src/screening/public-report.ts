@@ -19,7 +19,7 @@ export type PublicReport = {
   methodology: MethodologySummary;
   result: keyof typeof RESULT_LABELS;
   resultLabel: string;
-  resultTone: "pos" | "warn" | "neutral" | "sand";
+  resultTone: "pos" | "warn" | "neutral" | "sand" | "mist";
   dataPeriod: { label: string; startDate?: string; endDate?: string };
   businessActivity: BusinessActivityAssessment;
   financialRatios: RatioResult[];
