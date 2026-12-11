@@ -13,6 +13,7 @@ import {
 import { PublicReport } from "@sahihfolio/shared";
 import { getDateString } from "src/lib/date-utils";
 import { track } from "src/lib/analytics";
+import { redirect } from "next/navigation";
 // import Link from "next/link";
 
 type PublishReport = {
@@ -76,6 +77,7 @@ export function HeroSearch({
     useState<PublishReport | null>(null);
 
   const publishedReports = publicReports.map((publicReport) => ({
+    publicId: publicReport.publicId,
     sym: publicReport.security.symbol,
     name: publicReport.security.name,
     meta: `${publicReport.security?.exchange} · ${publicReport.security?.countryCode} · ${publicReport.security?.assetType.toString().toUpperCase().replace("_", " ")}`,
@@ -102,19 +104,16 @@ export function HeroSearch({
         )
       : [];
 
-  useEffect(() => {
-    if (query.length > 0) {
-      track("screening_search_started");
-      if (selectedSecurity) {
-        track("security_selected", {
-          symbol: selectedSecurity.sym,
-          asset_type: selectedSecurity.type,
-          meta: selectedSecurity.meta,
-          review_meta: selectedSecurity.reviewMeta,
-        });
-      }
-    }
-  }, []);
+  const handleReportClick = (report: (typeof publishedReports)[0]) => {
+    track("security_selected", {
+      symbol: report.sym,
+      asset_type: report.type,
+      meta: report.meta,
+      review_meta: report.reviewMeta,
+    });
+
+    redirect(`/screening-report/${report.publicId}`);
+  };
 
   return (
     <div className="hero-card">
@@ -155,6 +154,7 @@ export function HeroSearch({
               onChange={(e) => setQuery(e.target.value)}
               aria-describedby="s9-h"
               aria-controls="s9-p"
+              onFocus={() => track("screening_search_started")}
               onBlur={() =>
                 track("screening_search_submitted", {
                   result_count: filteredReports.length,
@@ -223,9 +223,7 @@ export function HeroSearch({
                       data-act="open-report"
                       data-sym={report.sym}
                       aria-label={report.ariaLabel}
-                      onClick={() => {
-                        setSelectedSecurity(report);
-                      }}
+                      onClick={() => handleReportClick(report)}
                     >
                       <span className="qm">
                         <b>
