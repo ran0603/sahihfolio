@@ -13,7 +13,7 @@ import {
 import { BrowseReports } from "./components/BrowseReports";
 import { HeroSearch } from "./components/HeroSearch";
 // import { RequestSecurityForm } from "./components/RequestSecurityForm";
-import { getAllReports } from "src/lib/reports/actions";
+import { getPublicPublishedReports } from "src/lib/reports/actions";
 import { toPublicReport } from "@sahihfolio/shared";
 
 const REPORT_COVERS = [
@@ -125,7 +125,7 @@ const METHODOLOGY_THRESHOLDS = [
 ] as const;
 
 export default async function ScreeningReportsPage() {
-  const reports = await getAllReports();
+  const reports = await getPublicPublishedReports();
   const publicReports = reports.map((report) =>
     toPublicReport(report, report.security, report.methodology),
   );

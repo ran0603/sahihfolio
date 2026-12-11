@@ -276,6 +276,11 @@ type ScreeningReport = {
     nonPermissibleRevenuePercent?: number;
     calculationBasis?: string;
     notes?: string;
+    segments?: {
+      name: string;
+      treatment: string;
+      revenueSharePercent: number;
+    }[];
   };
 
   financialRatios: {

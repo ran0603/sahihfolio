@@ -3,15 +3,81 @@ import {
   ArrowLeft,
   Check,
   CircleCheck,
+  Clock,
   Copy,
   ExternalLink,
   History,
   Info,
   Mail,
+  Minus,
   Pencil,
   Share2,
   TriangleAlert,
 } from "lucide-react";
+import { getPublicPublishedReport } from "src/lib/reports/actions";
+import Link from "next/link";
+import { ScreeningResult, Source, toPublicReport } from "@sahihfolio/shared";
+import { getDateString } from "src/lib/date-utils";
+import { ST } from "node_modules/next/dist/shared/lib/utils";
+
+const STATUS_ITEMS: Record<
+  string,
+  { badgeClass: string; icon: any; label: string; description: string }
+> = {
+  screened_compliant: {
+    badgeClass: "badge b-pos lg",
+    icon: CircleCheck,
+    label: "Meets selected criteria",
+    description:
+      "The published criteria of the selected methodology are met, based on the reviewed data. It isn’t a ruling, and the report shows the inputs so you can check them.",
+  },
+  screened_non_compliant: {
+    badgeClass: "badge b-warn lg",
+    icon: TriangleAlert,
+    label: "Does not meet selected criteria",
+    description:
+      "One or more criteria of the selected methodology aren’t met. The report names which one and shows the figures.",
+  },
+  methodology_dependent: {
+    badgeClass: "badge b-sand lg",
+    icon: Info,
+    label: "Varies by methodology",
+    description:
+      "The result differs depending on the methodology. The report explains where they diverge.",
+  },
+  insufficient_data: {
+    badgeClass: "badge b-neutral lg",
+    icon: Minus,
+    label: "Insufficient verified data",
+    description:
+      "Required inputs are missing or unreliable, so we don’t publish a result. The report says what is missing.",
+  },
+  under_review: {
+    badgeClass: "badge b-mist lg",
+    icon: Clock,
+    label: "Under review",
+    description:
+      "A new assessment is being prepared. Treat any earlier result as out of date.",
+  },
+  archived: {
+    badgeClass: "badge b-mist lg",
+    icon: Minus,
+    label: "Archived",
+    description:
+      "We no longer maintain this report. It stays available for reference.",
+  },
+} as const;
+
+function BadgeResult({ result }: { result: ScreeningResult | string }) {
+  const item = STATUS_ITEMS[result] ?? STATUS_ITEMS["insufficient_data"];
+  const { badgeClass, icon: Icon, label } = item;
+  return (
+    <span className={badgeClass}>
+      <Icon className="ic" size={14} strokeWidth={1.5} aria-hidden="true" />
+      {label}
+    </span>
+  );
+}
 
 export default async function ScreeningReportByIdPage({
   params,
@@ -20,9 +86,16 @@ export default async function ScreeningReportByIdPage({
 }) {
   const { publicId } = await params;
 
+  const report = await getPublicPublishedReport(publicId);
+  const publicReport = toPublicReport(
+    report,
+    report.security,
+    report.methodology,
+  );
+
   return (
     <div className="wrap" data-view="">
-      <a className="crumb" href="#" data-act="to-search">
+      <Link className="crumb" href="/screening-report" data-act="to-search">
         <ArrowLeft
           className="ic"
           size={16}
@@ -30,38 +103,51 @@ export default async function ScreeningReportByIdPage({
           aria-hidden="true"
         />{" "}
         Screening search
-      </a>
+      </Link>
       <section data-m="head" className="rp-head">
-        <h1 tabIndex={-1}>Example Corp</h1>
-        <p className="rp-sub">EXMP · NASDAQ · Common stock · United States</p>
+        <h1 tabIndex={-1}>{publicReport.security.name}</h1>
+        <p className="rp-sub">
+          {publicReport.security.symbol} · {publicReport.security.exchange} ·{" "}
+          {publicReport.security.assetType} ·{" "}
+          {publicReport.security.countryCode}
+        </p>
         <div className="rp-badges">
-          <span className="badge b-pos lg">
-            <CircleCheck
-              className="ic"
-              size={14}
-              strokeWidth={1.5}
-              aria-hidden="true"
-            />
-            Meets selected criteria
+          <BadgeResult result={publicReport.result} />
+          {publicReport.isStale && (
+            <span className="badge b-warn lg">
+              <TriangleAlert
+                className="ic"
+                size={14}
+                strokeWidth={1.5}
+                aria-hidden="true"
+              />
+              Needs review
+            </span>
+          )}
+          <span className="badge b-neutral lg">
+            {publicReport.status} · v{publicReport.version}
           </span>
-          <span className="badge b-neutral lg">Published · v3</span>
         </div>
         <dl className="rp-meta">
           <div>
             <dt>Methodology</dt>
-            <dd>AAOIFI-aligned</dd>
+            <dd>{`${publicReport.methodology?.slug === "aaoifi" ? "AAOIFI-aligned" : "Result differs by methodology"}`}</dd>
           </div>
           <div>
             <dt>Data period</dt>
-            <dd>FY2025 annual report</dd>
+            <dd>{publicReport.dataPeriod.label}</dd>
           </div>
           <div>
             <dt>Last reviewed</dt>
-            <dd>1 Oct 2026</dd>
+            <dd>
+              {publicReport.reviewedAt
+                ? getDateString(publicReport.reviewedAt)
+                : "-"}
+            </dd>
           </div>
           <div>
             <dt>Sector</dt>
-            <dd>Technology</dd>
+            <dd>{publicReport.security.sector}</dd>
           </div>
         </dl>
         <div className="rp-actions">
@@ -113,17 +199,11 @@ export default async function ScreeningReportByIdPage({
           <section data-m="notice" className="notices" hidden></section>
           <section data-m="summary" className="card2">
             <h2>Summary</h2>
-            <p className="lead">
-              Example Corp makes consumer electronics and sells digital
-              services. Based on its FY2025 annual report, its non-permissible
-              income, interest-bearing debt and interest-bearing securities are
-              all within the thresholds of the methodology used here. This
-              describes one methodology on one date. It isn’t a personal ruling.
-            </p>
+            <p className="lead">{publicReport.summaryExplanation}</p>
           </section>
           <section data-m="result" className="card2">
             <div
-              className="rp-result b-pos"
+              className={`rp-result b-${publicReport.resultTone}`}
               style={{
                 borderLeft: "4px solid var(--c)",
                 borderRadius: 0,
@@ -133,47 +213,45 @@ export default async function ScreeningReportByIdPage({
             >
               <h2>Result</h2>
               <div className="top">
-                <span className="badge b-pos lg">
-                  <CircleCheck
-                    className="ic"
-                    size={14}
-                    strokeWidth={1.5}
-                    aria-hidden="true"
-                  />
-                  Meets selected criteria
-                </span>
+                <BadgeResult result={publicReport.result} />
               </div>
               <p className="why">
-                All three criteria of the AAOIFI-aligned methodology are met,
-                based on the FY2025 annual report.
+                {STATUS_ITEMS[publicReport.result]?.description ||
+                  STATUS_ITEMS["insufficient_data"].description}
               </p>
               <dl className="rp-kv">
                 <div>
                   <dt>Methodology</dt>
                   <dd>
-                    AAOIFI-aligned
+                    {publicReport.methodology?.slug === "aaoifi"
+                      ? "AAOIFI-aligned"
+                      : "Result differs by methodology"}
                     <br />
-                    <a href="#" data-act="method">
+                    <Link href="/methodology" data-act="method">
                       Read the rules
-                    </a>
+                    </Link>
                   </dd>
                 </div>
                 <div>
                   <dt>Data period</dt>
-                  <dd>FY2025 annual report</dd>
+                  <dd>{publicReport.dataPeriod.label}</dd>
                 </div>
                 <div>
                   <dt>Source confidence</dt>
                   <dd>
-                    <span className="badge b-pos">High confidence</span>
+                    <span className="badge b-pos">
+                      {publicReport.sources[0].confidence ?? "-"}
+                    </span>
                   </dd>
                 </div>
                 <div>
                   <dt>Last reviewed</dt>
                   <dd>
-                    1 Oct 2026
+                    {publicReport.reviewedAt
+                      ? getDateString(publicReport.reviewedAt)
+                      : "-"}
                     <br />
-                    <span className="fine">by Razan</span>
+                    <span className="fine">by {publicReport.reviewedBy}</span>
                   </dd>
                 </div>
               </dl>
@@ -181,7 +259,7 @@ export default async function ScreeningReportByIdPage({
           </section>
           <section data-m="business" className="card2">
             <h2>Business activity</h2>
-            <p>Consumer electronics and digital services.</p>
+            <p>{publicReport.businessActivity.summary}</p>
             <div
               className="tbl-wrap"
               tabIndex={0}
@@ -199,87 +277,73 @@ export default async function ScreeningReportByIdPage({
                   </tr>
                 </thead>
                 <tbody>
-                  <tr>
-                    <th scope="row">Devices</th>
-                    <td className="n">58.0%</td>
-                    <td>
-                      <span className="badge b-neutral">Permissible</span>
-                    </td>
-                  </tr>
-                  <tr>
-                    <th scope="row">Digital services</th>
-                    <td className="n">31.0%</td>
-                    <td>
-                      <span className="badge b-neutral">Permissible</span>
-                    </td>
-                  </tr>
-                  <tr>
-                    <th scope="row">Wearables and accessories</th>
-                    <td className="n">9.2%</td>
-                    <td>
-                      <span className="badge b-neutral">Permissible</span>
-                    </td>
-                  </tr>
-                  <tr>
-                    <th scope="row">Licensing and other</th>
-                    <td className="n">1.8%</td>
-                    <td>
-                      <span className="badge b-warn">
-                        <TriangleAlert
-                          className="ic"
-                          size={14}
-                          strokeWidth={1.5}
-                          aria-hidden="true"
-                        />
-                        Non-permissible
-                      </span>
-                    </td>
-                  </tr>
+                  {publicReport.businessActivity.segments?.map((segment) => (
+                    <tr key={segment.name}>
+                      <th scope="row">{segment.name}</th>
+                      <td className="n">{segment.revenueSharePercent}%</td>
+                      <td>
+                        <span className={`badge b-${segment.treatment}`}>
+                          {segment.treatment}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>
             <div className="expo">
               <div>
                 <div className="lab">Estimated non-permissible revenue</div>
-                <div className="big">1.8%</div>
+                <div className="big">
+                  {publicReport.businessActivity.nonPermissibleRevenuePercent ??
+                    0}
+                  %
+                </div>
               </div>
               <dl>
                 <div>
                   <dt>Basis: </dt>
-                  <dd>Company FY2025 segment disclosure</dd>
+                  <dd>{publicReport.businessActivity.calculationBasis}</dd>
                 </div>
                 <div>
                   <dt>Source: </dt>
-                  <dd>Annual report, page 42</dd>
+                  <dd>{publicReport.businessActivity.notes}</dd>
                 </div>
                 <div>
                   <dt>Reviewed: </dt>
-                  <dd>1 Oct 2026</dd>
-                </div>
-                <div>
-                  <dt>Identified activities: </dt>
                   <dd>
-                    Interest income on cash deposits; Licensing to a restricted
-                    sector
+                    {publicReport.reviewedAt
+                      ? getDateString(publicReport.reviewedAt)
+                      : "-"}
                   </dd>
                 </div>
+                {publicReport.businessActivity.nonPermissibleActivities.length >
+                  0 && (
+                  <div>
+                    <dt>Identified activities: </dt>
+                    <dd>
+                      {publicReport.businessActivity.nonPermissibleActivities.join(
+                        "; ",
+                      )}
+                    </dd>
+                  </div>
+                )}
               </dl>
             </div>
-            <div className="edn">
-              <div className="t">
-                <Pencil
-                  className="ic"
-                  size={14}
-                  strokeWidth={1.5}
-                  aria-hidden="true"
-                />
-                Sahihfolio editorial note
+            {publicReport.businessActivity.notes && (
+              <div className="edn">
+                <div className="t">
+                  <Pencil
+                    className="ic"
+                    size={14}
+                    strokeWidth={1.5}
+                    aria-hidden="true"
+                  />
+                  Sahihfolio editorial note
+                </div>
+                <p>{publicReport.businessActivity.notes}</p>
               </div>
-              <p>
-                Interest income is reported separately in the filing. We counted
-                it as non-permissible income.
-              </p>
-            </div>
+            )}
           </section>
           <section data-m="ratios" className="card2">
             <h2>Financial ratios</h2>

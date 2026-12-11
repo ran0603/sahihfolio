@@ -34,7 +34,15 @@ export interface Security {
 
 export type SecuritySummary = Pick<
   Security,
-  "id" | "symbol" | "name" | "slug" | "assetType" | "exchange" | "countryCode"
+  | "id"
+  | "symbol"
+  | "name"
+  | "slug"
+  | "assetType"
+  | "exchange"
+  | "countryCode"
+  | "sector"
+  | "industry"
 >;
 
 // ---------- Methodologies ----------
@@ -71,6 +79,11 @@ export interface BusinessActivityAssessment {
   nonPermissibleRevenuePercent?: number; // 0-100, e.g. 1.8
   calculationBasis?: string;
   notes?: string;
+  segments?: {
+    name: string;
+    treatment: string;
+    revenueSharePercent: number;
+  }[];
 }
 
 export interface FinancialRatioAssessment {
