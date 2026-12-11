@@ -1,7 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Info, Search } from "lucide-react";
+import {
+  Check,
+  ChevronRight,
+  CircleCheck,
+  Info,
+  Minus,
+  Search,
+  TriangleAlert,
+} from "lucide-react";
+import { PublicReport } from "@sahihfolio/shared";
+import { getDateString } from "src/lib/date-utils";
 
 const SECURITY_TYPES = [
   { value: "all", label: "All" },
@@ -10,9 +20,73 @@ const SECURITY_TYPES = [
   { value: "reit", label: "REITs" },
 ] as const;
 
-export function HeroSearch() {
+type BadgeVariant = "b-pos" | "b-warn" | "b-neutral" | "b-sand";
+
+function BadgeIcon({ variant }: { variant: BadgeVariant }) {
+  switch (variant) {
+    case "b-pos":
+      return (
+        <CircleCheck
+          className="ic"
+          size={14}
+          strokeWidth={1.5}
+          aria-hidden="true"
+        />
+      );
+    case "b-warn":
+      return (
+        <TriangleAlert
+          className="ic"
+          size={14}
+          strokeWidth={1.5}
+          aria-hidden="true"
+        />
+      );
+    case "b-neutral":
+      return (
+        <Minus className="ic" size={14} strokeWidth={1.5} aria-hidden="true" />
+      );
+    case "b-sand":
+      return (
+        <Info className="ic" size={14} strokeWidth={1.5} aria-hidden="true" />
+      );
+  }
+}
+
+export function HeroSearch({
+  publicReports,
+}: {
+  publicReports: Array<PublicReport>;
+}) {
   const [query, setQuery] = useState("");
   const [selectedType, setSelectedType] = useState<string>("all");
+
+  const publishedReports = publicReports.map((publicReport) => ({
+    sym: publicReport.security.symbol,
+    name: publicReport.security.name,
+    meta: `${publicReport.security?.exchange} · ${publicReport.security?.countryCode} · ${publicReport.security?.assetType.toString().toUpperCase().replace("_", " ")}`,
+    reviewMeta: `${publicReport.methodology?.slug === "aaoifi" ? "AAOIFI-aligned" : "Result differs by methodology"} · ${publicReport.dataPeriod.label}${publicReport.reviewedAt ? ` · Reviewed ${getDateString(publicReport.reviewedAt)}` : ""}`,
+    ariaLabel: `${publicReport.security?.name} (${publicReport.security?.symbol}), ${publicReport.resultLabel}`,
+    type: publicReport.security.assetType.toLowerCase().replaceAll("_", " "),
+    badges: [
+      {
+        variant: `b-${publicReport.resultTone}` as BadgeVariant,
+        label: `${publicReport.resultLabel}`,
+      },
+    ],
+  }));
+
+  const filteredReports =
+    query.length !== 0
+      ? publishedReports.filter(
+        (report) =>
+          (selectedType === "all" || report.type === selectedType) &&
+          (report.sym.toLowerCase() === query.toLowerCase() ||
+            report.name.toLowerCase().includes(query.toLowerCase()) ||
+            report.meta.toLowerCase().includes(query.toLowerCase()) ||
+            report.reviewMeta.toLowerCase().includes(query.toLowerCase())),
+      )
+      : [];
 
   return (
     <div className="hero-card">
@@ -98,6 +172,54 @@ export function HeroSearch() {
           </p>
         </form>
       </section>
+      {filteredReports.length > 0 && (
+        <section data-m="panel" className="qpanel" id="s9-pn">
+          <p className="q-count" aria-live="polite">
+            {filteredReports.length} reports for “{query}”
+          </p>
+          <div className="q-panel">
+            <ul className="q-ul" id="s9-p">
+              {filteredReports.map((report) => (
+                <li key={report.sym}>
+                  <button
+                    type="button"
+                    className="qrow"
+                    data-act="open-report"
+                    data-sym={report.sym}
+                    aria-label={report.ariaLabel}
+                  >
+                    <span className="qm">
+                      <b>
+                        {report.name}{" "}
+                        <span className="muted">· {report.sym}</span>
+                      </b>
+                      <small>{report.meta}</small>
+                      <small>{report.reviewMeta}</small>
+                    </span>
+                    <span className="qb">
+                      {report.badges.map((badge) => (
+                        <span
+                          key={badge.label}
+                          className={`badge ${badge.variant}`}
+                        >
+                          <BadgeIcon variant={badge.variant} />
+                          {badge.label}
+                        </span>
+                      ))}
+                    </span>
+                    <ChevronRight
+                      className="ic"
+                      size={18}
+                      strokeWidth={1.5}
+                      aria-hidden="true"
+                    />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
     </div>
   );
 }

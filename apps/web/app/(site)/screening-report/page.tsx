@@ -14,6 +14,7 @@ import { BrowseReports } from "./components/BrowseReports";
 import { HeroSearch } from "./components/HeroSearch";
 import { RequestSecurityForm } from "./components/RequestSecurityForm";
 import { getAllReports } from "src/lib/reports/actions";
+import { toPublicReport } from "@sahihfolio/shared";
 
 const REPORT_COVERS = [
   {
@@ -124,20 +125,24 @@ const METHODOLOGY_THRESHOLDS = [
 ] as const;
 
 export default async function ScreeningReportPage() {
-  const reports = await getAllReports()
+  const reports = await getAllReports();
+  const publicReports = reports.map((report) =>
+    toPublicReport(report, report.security, report.methodology),
+  );
 
   return (
     <main>
       <div className="wrap" data-view="">
         <div className="srp">
-          <HeroSearch />
-          <BrowseReports reports={reports} />
+          <HeroSearch publicReports={publicReports} />
+          <BrowseReports publicReports={publicReports} />
           <section data-m="contents" className="">
             <div className="sec-h">
               <div>
                 <h2>What every report includes</h2>
                 <p className="sec-n">
-                  One security per report, with the working shown so you can check it.
+                  One security per report, with the working shown so you can
+                  check it.
                 </p>
               </div>
             </div>
@@ -209,7 +214,12 @@ export default async function ScreeningReportPage() {
                 </table>
               </div>
               <div className="sample-f">
-                <Info className="ic" size={16} strokeWidth={1.5} aria-hidden="true" />
+                <Info
+                  className="ic"
+                  size={16}
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                />
                 <p className="fine" style={{ margin: 0 }}>
                   Preview only. The full report includes the denominator basis,
                   line-item inputs, source filings and version history.

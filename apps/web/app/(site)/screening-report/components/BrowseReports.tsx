@@ -9,7 +9,11 @@ import {
   Minus,
   TriangleAlert,
 } from "lucide-react";
-import { ScreeningReport, toPublicReport } from "@sahihfolio/shared";
+import {
+  PublicReport,
+  ScreeningReport,
+  toPublicReport,
+} from "@sahihfolio/shared";
 import { getDateString } from "src/lib/date-utils";
 
 const BROWSE_TYPES = [
@@ -52,23 +56,27 @@ function BadgeIcon({ variant }: { variant: BadgeVariant }) {
   }
 }
 
-export function BrowseReports({ reports }: { reports: Array<ScreeningReport> }) {
+export function BrowseReports({
+  publicReports,
+}: {
+  publicReports: Array<PublicReport>;
+}) {
   const [selectedType, setSelectedType] = useState<string>("all");
-  const publicReports = reports.map((report) => toPublicReport(report, report.security, report.methodology));
 
-  console.log(publicReports)
-
-  const publishedReports = publicReports.map((publicReport) =>
-  ({
+  const publishedReports = publicReports.map((publicReport) => ({
     sym: publicReport.security.symbol,
     name: publicReport.security.name,
     meta: `${publicReport.security?.exchange} · ${publicReport.security?.countryCode} · ${publicReport.security?.assetType.toString().toUpperCase().replace("_", " ")}`,
     reviewMeta: `${publicReport.methodology?.slug === "aaoifi" ? "AAOIFI-aligned" : "Result differs by methodology"} · ${publicReport.dataPeriod.label}${publicReport.reviewedAt ? ` · Reviewed ${getDateString(publicReport.reviewedAt)}` : ""}`,
     ariaLabel: `${publicReport.security?.name} (${publicReport.security?.symbol}), ${publicReport.resultLabel}`,
     type: publicReport.security.assetType.toLowerCase().replaceAll("_", " "),
-    badges: [{ variant: `b-${publicReport.resultTone}` as BadgeVariant, label: `${publicReport.resultLabel}` }]
-  })
-  )
+    badges: [
+      {
+        variant: `b-${publicReport.resultTone}` as BadgeVariant,
+        label: `${publicReport.resultLabel}`,
+      },
+    ],
+  }));
 
   const filteredReports =
     selectedType === "all"

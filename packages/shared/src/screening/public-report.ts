@@ -4,7 +4,12 @@ import {
   PUBLIC_DISCLAIMER,
 } from "../constants/screening";
 import { RatioResult } from "../schemas";
-import { BusinessActivityAssessment, Methodology, MethodologySummary, ScreeningReport, Security, SecuritySummary } from "../types";
+import {
+  BusinessActivityAssessment,
+  MethodologySummary,
+  ScreeningReport,
+  SecuritySummary,
+} from "../types";
 
 export type PublicReport = {
   publicId: string;
