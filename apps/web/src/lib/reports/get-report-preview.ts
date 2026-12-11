@@ -22,7 +22,15 @@ export async function getReportPreview(id: string) {
 
   return {
     id,
-    view: toPublicReport(row.report, row.security, row.methodology),
+    view: toPublicReport(
+      {
+        ...row.report,
+        security: row.security,
+        methodology: row.methodology,
+      } as any,
+      row.security as any,
+      row.methodology as any,
+    ),
     readiness: checkPublishReadiness(
       row.report as any,
       row.methodology.thresholds as any,

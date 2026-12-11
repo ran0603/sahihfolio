@@ -1,5 +1,4 @@
-// app/layout.tsx
-import { Metadata } from "node_modules/next";
+import { Metadata } from "next";
 import "./globals.css";
 import { siteConfig } from "src/lib/site";
 import { ThemeProvider } from "./theme-provider";
