@@ -220,7 +220,7 @@ export default function NotFound() {
           </Link>
 
           <Link
-            href="/screening-reports"
+            href="/screening-report"
             className="btn-hover-lift"
             style={{
               backgroundColor: "#0B1F3A",
@@ -390,7 +390,7 @@ export default function NotFound() {
 
             {/* Card 2: Screening Reports */}
             <Link
-              href="/screening-reports"
+              href="/screening-report"
               className="interactive-card"
               style={{
                 backgroundColor: "#FFFFFF",
@@ -605,7 +605,7 @@ export default function NotFound() {
             Looking for a specific stock ticker or brokerage? You can search
             directly in the{" "}
             <Link
-              href="/screening-reports"
+              href="/screening-report"
               style={{
                 color: "#10B981",
                 fontWeight: 600,

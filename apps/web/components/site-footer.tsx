@@ -49,8 +49,8 @@ export function SiteFooter() {
   if (
     pathname === "/disclosures" ||
     pathname?.startsWith("/disclosures/") ||
-    pathname === "/screening-reports" ||
-    pathname?.startsWith("/screening-reports/")
+    pathname === "/screening-report" ||
+    pathname?.startsWith("/screening-report/")
   ) {
     return (
       <footer className="pfoot">
@@ -83,7 +83,7 @@ export function SiteFooter() {
           <div>
             <h5>Tools</h5>
             <Link href="/find">Options finder</Link>
-            <Link href="/screening-reports">Screening report</Link>
+            <Link href="/screening-report">Screening report</Link>
           </div>
           <div>
             <h5>Trust</h5>
