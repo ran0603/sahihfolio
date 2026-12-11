@@ -547,7 +547,7 @@ Reject or flag a report if:
 | Route                           | Purpose                             |
 | ------------------------------- | ----------------------------------- |
 | `/screening-report`             | Search and explanation landing page |
-| `/screening-report/[publicId]`  | Public report                       |
+| `/screening-reports/[publicId]`  | Public report                       |
 | `/admin/securities`             | Security catalog                    |
 | `/admin/methodology`            | Methodology library                 |
 | `/admin/screening-reports`      | Report workflow                     |

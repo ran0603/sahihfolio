@@ -576,7 +576,7 @@ Create the public, read-only Shariah Screening Report page.
 
 **Tasks**
 
-- [ ] Create `/screening-report/[publicId]`.
+- [ ] Create `/screening-reports/[publicId]`.
 - [ ] Display security header, result badge, methodology, and data period.
 - [ ] Display business-activity assessment.
 - [ ] Display financial-ratio table with values, thresholds, formulas, and pass/fail state.

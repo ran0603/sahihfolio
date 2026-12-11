@@ -19,6 +19,7 @@ import {
   sourcesSchema,
   resultOverrideSchema,
   reviewSchema,
+  ScreeningReport,
 } from "@sahihfolio/shared";
 import { and, desc, eq, ne } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
@@ -383,6 +384,22 @@ export async function duplicateReportAsNewVersion(id: string) {
 
   revalidatePath("/admin/screening-reports");
   return created;
+}
+
+export async function getAllReports(): Promise<Array<ScreeningReport>> {
+  await requireAdminRole("viewer");
+  const rows = await db
+    .select()
+    .from(r)
+    .where(eq(r.status, "published"))
+    .innerJoin(m, eq(r.methodologyId, m.id))
+    .innerJoin(securities, eq(r.securityId, securities.id));
+
+  return rows.map((row) => ({
+    ...row["screening_reports"],
+    security: row["securities"],
+    methodology: row["screening_methodologies"],
+  })) as ScreeningReport[];
 }
 
 export async function getReportVersions(

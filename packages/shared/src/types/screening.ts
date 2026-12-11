@@ -4,14 +4,14 @@ import type {
   RatioUnit,
   ReportStatus,
   ScreeningResult,
+  SourceType,
 } from "../constants";
 
 // ---------- Sources ----------
 export interface SourceReference {
   label: string;
   url: string;
-  sourceType:
-    "annual_report" | "regulatory_filing" | "scholarly_fatwa" | "data_vendor";
+  sourceType: SourceType;
   retrievedAt: string | Date;
 }
 
@@ -85,28 +85,42 @@ export interface FinancialRatioAssessment {
   notes?: string;
 }
 
+export interface RatioInput {
+  totalRevenue: number;
+  nonPermissibleRevenue: number;
+  interestBearingDebt: number;
+  interestBearingSecurities: number;
+  denominator: number;
+  denominatorLabel: string;
+  insufficientDataReason?: string;
+}
+
 // ---------- Reports ----------
 export interface ScreeningReport {
   id: string;
   publicId: string;
   version: number; // last published version; 0 = never published
+  securityId: string;
+  methodologyId: string;
   security: SecuritySummary;
   methodology: MethodologySummary;
-  result: ScreeningResult;
-  status: ReportStatus;
+  result: ScreeningResult | string;
+  status: ReportStatus | string;
   summaryExplanation: string;
   dataPeriod: DataPeriod;
   businessActivity: BusinessActivityAssessment;
   financialRatios: FinancialRatioAssessment[];
   sources: SourceReference[];
   limitations: string[];
-  editorialNotes?: string;
-  reviewedBy?: string;
-  reviewedAt?: string | Date;
-  publishedAt?: string | Date;
-  expiresAt?: string | Date;
+  editorialNotes?: string | null;
+  reviewedBy?: string | null;
+  reviewedAt?: string | Date | null;
+  publishedAt?: string | Date | null;
+  expiresAt?: string | Date | null;
   createdAt: string | Date;
   updatedAt: string | Date;
+  ratioInputs: RatioInput[] | unknown;
+  resultOverrideReason: string | null;
 }
 
 export interface ScreeningReportVersion {
