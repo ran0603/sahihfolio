@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { PublicReport } from "@sahihfolio/shared";
 import { getDateString } from "src/lib/date-utils";
-import Link from "next/link";
+// import Link from "next/link";
 
 const SECURITY_TYPES = [
   { value: "all", label: "All" },
@@ -80,13 +80,13 @@ export function HeroSearch({
   const filteredReports =
     query.length !== 0
       ? publishedReports.filter(
-        (report) =>
-          (selectedType === "all" || report.type === selectedType) &&
-          (report.sym.toLowerCase() === query.toLowerCase() ||
-            report.name.toLowerCase().includes(query.toLowerCase()) ||
-            report.meta.toLowerCase().includes(query.toLowerCase()) ||
-            report.reviewMeta.toLowerCase().includes(query.toLowerCase())),
-      )
+          (report) =>
+            (selectedType === "all" || report.type === selectedType) &&
+            (report.sym.toLowerCase() === query.toLowerCase() ||
+              report.name.toLowerCase().includes(query.toLowerCase()) ||
+              report.meta.toLowerCase().includes(query.toLowerCase()) ||
+              report.reviewMeta.toLowerCase().includes(query.toLowerCase())),
+        )
       : [];
 
   return (
@@ -236,13 +236,13 @@ export function HeroSearch({
                   thin pages. Check the spelling or try the ticker, or ask us to
                   prioritize this one.
                 </p>
-                <Link
+                {/* <Link
                   href="#request-report"
                   className="btn btn-secondary btn-sm"
                   data-act="request-report"
                 >
                   Request this report
-                </Link>
+                </Link> */}
               </div>
             </div>
           </section>

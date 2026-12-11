@@ -1,22 +1,90 @@
 "use client";
 
 import { useState } from "react";
-import { TriangleAlert } from "lucide-react";
+import { CircleCheck, CircleX, TriangleAlert } from "lucide-react";
 
 export function RequestSecurityForm() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [agreeEmail, setAgreeEmail] = useState(false);
+  const [emailSent, setEmailSent] = useState(false);
 
-  return (
+  // Function to handle form submission
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setEmailSent(true);
+  };
+
+  const handleReset = () => {
+    setName("");
+    setEmail("");
+    setAgreeEmail(false);
+    setEmailSent(false);
+  };
+
+  return emailSent ? (
+    <section data-m="request" className="card2">
+      <h3>Request a report</h3>
+      <div className="alert a-success flat" role="status">
+        <CircleCheck
+          className="ic a-ic"
+          size={20}
+          strokeWidth={1.5}
+          aria-hidden="true"
+        />
+        <div className="a-body">
+          <strong>Request received</strong>
+          <p>
+            We logged your request for <b>{name}</b>. We’ll email <b>{email}</b>{" "}
+            once, when the report is published. We can’t promise a date.
+          </p>
+          <button
+            type="button"
+            className="link-btn"
+            data-act="req-reset"
+            onClick={handleReset}
+          >
+            Request another
+          </button>
+        </div>
+      </div>
+    </section>
+  ) : (
     <section id="request-report" data-m="request" className="card2">
       <h3>Don’t see a security?</h3>
       <p>
         Ask us to prioritize a report. We publish a small number of fully
         sourced reports, so we can’t promise a date.
       </p>
+      <div className="alert a-error flat" role="alert">
+        <CircleX
+          className="ic a-ic"
+          size={20}
+          strokeWidth={1.5}
+          aria-hidden="true"
+        />
+        <div className="a-body">
+          <strong>We couldn’t send your request</strong>
+          <p>Nothing was lost. Try again in a moment.</p>
+        </div>
+      </div>
 
-      <form className="req-f" noValidate onSubmit={(e) => e.preventDefault()}>
+      <div className="alert a-warning flat" role="status">
+        <TriangleAlert
+          className="ic a-ic"
+          size={20}
+          strokeWidth={1.5}
+          aria-hidden="true"
+        />
+        <div className="a-body">
+          <strong>Too many requests</strong>
+          <p>
+            Wait <span className="cdr">20</span> seconds, then try again.
+          </p>
+        </div>
+      </div>
+
+      <form className="req-f" noValidate onSubmit={handleSubmit}>
         <div className="fld">
           <label className="lbl" htmlFor="s9-rn">
             Ticker, name or ISIN

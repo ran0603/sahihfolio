@@ -140,8 +140,8 @@ export default async function ScreeningReportPage() {
             <div>
               <h2>What every report includes</h2>
               <p className="sec-n">
-                One security per report, with the working shown so you can
-                check it.
+                One security per report, with the working shown so you can check
+                it.
               </p>
             </div>
           </div>
@@ -264,9 +264,9 @@ export default async function ScreeningReportPage() {
               aria-hidden="true"
             />
             <span>
-              A label describes one security under one methodology on one
-              date. It isn’t a personal religious ruling. Verify the latest
-              guidance before acting.
+              A label describes one security under one methodology on one date.
+              It isn’t a personal religious ruling. Verify the latest guidance
+              before acting.
             </span>
           </p>
         </section>
@@ -317,22 +317,17 @@ export default async function ScreeningReportPage() {
             </div>
           </div>
         </section>
-        <RequestSecurityForm />
+        {/* <RequestSecurityForm /> */}
         <section data-m="disc" className="disc">
-          <Info
-            className="ic"
-            size={20}
-            strokeWidth={1.5}
-            aria-hidden="true"
-          />
+          <Info className="ic" size={20} strokeWidth={1.5} aria-hidden="true" />
           <div>
             <strong>Informational research, not a ruling or advice</strong>
             <p>
               Sahihfolio publishes structured screening information based on
               stated methodologies and public filings. It is not a personal
-              fatwa, religious ruling, or financial, legal or investment
-              advice. Consult a qualified scholar and a licensed adviser
-              before making decisions.
+              fatwa, religious ruling, or financial, legal or investment advice.
+              Consult a qualified scholar and a licensed adviser before making
+              decisions.
             </p>
           </div>
         </section>

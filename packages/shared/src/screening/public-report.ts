@@ -42,7 +42,7 @@ const iso = (d?: Date | string | null) =>
   d ? new Date(d).toISOString() : undefined;
 
 export function toPublicReport(
-  report: ScreeningReport,
+  report: Partial<ScreeningReport>,
   security: SecuritySummary,
   methodology: MethodologySummary,
   now = new Date(),
@@ -56,21 +56,21 @@ export function toPublicReport(
     : Infinity;
 
   return {
-    publicId: report.publicId,
-    version: report.version,
-    status: report.status as "draft" | "published" | "archived",
+    publicId: report.publicId!,
+    version: report.version!,
+    status: report.status! as "draft" | "published" | "archived",
     security: security,
     methodology: methodology,
-    result: report.result as keyof typeof RESULT_LABELS,
+    result: report.result! as keyof typeof RESULT_LABELS,
     resultLabel: meta.label,
     resultTone: meta.tone,
     dataPeriod: {
-      label: report.dataPeriod.label,
+      label: report.dataPeriod?.label!,
       startDate: iso(report.dataPeriod?.startDate),
       endDate: iso(report.dataPeriod?.endDate),
     },
-    businessActivity: report.businessActivity ?? {},
-    financialRatios: report.financialRatios ?? [],
+    businessActivity: report.businessActivity!,
+    financialRatios: report.financialRatios!,
     sources: (report.sources ?? []).map((s: any) => ({
       ...s,
       retrievedAt: iso(s.retrievedAt)!,

@@ -1,16 +1,8 @@
 import type { PublicReport } from "@sahihfolio/shared";
 import { Badge, Card, DisclaimerBanner } from "@sahihfolio/ui";
+import { getDateString } from "src/lib/date-utils";
 
 const dash = "—";
-const fmtDate = (d?: string) =>
-  d
-    ? new Date(d).toLocaleDateString("en-GB", {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-      })
-    : dash;
-
 function Missing({ children }: { children: React.ReactNode }) {
   return <p className="report-missing">Missing in draft: {children}</p>;
 }
@@ -39,7 +31,7 @@ export function ReportView({
           <dt>Data period</dt>
           <dd>{report.dataPeriod.label ?? dash}</dd>
           <dt>Last reviewed</dt>
-          <dd>{fmtDate(report.reviewedAt)}</dd>
+          <dd>{report.reviewedAt ? getDateString(report.reviewedAt) : dash}</dd>
           <dt>Version</dt>
           <dd>v{report.version}</dd>
         </dl>
@@ -47,7 +39,7 @@ export function ReportView({
 
       {report.isStale && (
         <p role="note">
-          This report was last reviewed on {fmtDate(report.reviewedAt)}.
+          This report was last reviewed on {report.reviewedAt ? getDateString(report.reviewedAt) : dash}.
           Screening inputs and methodologies can change.
         </p>
       )}
@@ -127,11 +119,11 @@ export function ReportView({
               <h3>{s.label}</h3>
               <p>
                 {s.sourceType.replace(/_/g, " ")} · Retrieved{" "}
-                {fmtDate(s.retrievedAt)} · Confidence: {s.confidence ?? dash}
+                {s.retrievedAt ? getDateString(s.retrievedAt) : dash} · Confidence: {s.confidence ?? dash}
               </p>
               <p>
                 Reviewed by {report.reviewedBy ?? dash} on{" "}
-                {fmtDate(report.reviewedAt)}
+                {report.reviewedAt ? getDateString(report.reviewedAt) : dash}
               </p>
               <a href={s.url} rel="noopener noreferrer" target="_blank">
                 View source
