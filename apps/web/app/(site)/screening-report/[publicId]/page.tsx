@@ -172,8 +172,8 @@ export default async function ScreeningReportByIdPage({
           </div>
         )}
         <div className="rp-actions">
-          <button
-            type="button"
+          <Link
+            href="#save-report"
             className="btn btn-primary btn-sm"
             data-act="goto"
             data-t="save"
@@ -185,7 +185,7 @@ export default async function ScreeningReportByIdPage({
               aria-hidden="true"
             />{" "}
             Save by email
-          </button>
+          </Link>
           <button
             type="button"
             className="btn btn-secondary btn-sm"
@@ -574,7 +574,7 @@ export default async function ScreeningReportByIdPage({
               </li>
             </ul>
           </section>
-          <section data-m="save" className="card2 save">
+          <section id="save-report" data-m="save" className="card2 save">
             <h3>Save this report</h3>
             <p className="save-p">
               We’ll email you a link to the Example Corp report. You can read it
