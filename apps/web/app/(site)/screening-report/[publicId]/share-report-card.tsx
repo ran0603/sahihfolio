@@ -2,6 +2,42 @@
 
 import { useState } from "react";
 import { Check, Copy, Share2 } from "lucide-react";
+import { trackReportShare } from "src/lib/reports/actions";
+
+export function CopyLinkButton({ publicId }: { publicId: string }) {
+  const [copied, setCopied] = useState(false);
+
+  async function handleCopy() {
+    const url =
+      typeof window !== "undefined"
+        ? window.location.href
+        : `https://sahihfolio.com/screening-report/${publicId}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+      void trackReportShare({ publicId, channel: "copy_link" });
+    } catch {
+      // Clipboard API unavailable
+    }
+  }
+
+  return (
+    <button
+      type="button"
+      className="btn btn-secondary btn-sm"
+      data-act="copy"
+      onClick={handleCopy}
+    >
+      {copied ? (
+        <Check className="ic" size={18} strokeWidth={1.5} aria-hidden="true" />
+      ) : (
+        <Copy className="ic" size={18} strokeWidth={1.5} aria-hidden="true" />
+      )}{" "}
+      {copied ? "Copied" : "Copy link"}
+    </button>
+  );
+}
 
 export function ShareReportCard({
   publicId,
@@ -25,6 +61,7 @@ export function ShareReportCard({
       await navigator.clipboard.writeText(fullUrl);
       setCopiedLink(true);
       setTimeout(() => setCopiedLink(false), 2000);
+      void trackReportShare({ publicId, channel: "copy_link" });
     } catch {
       // Clipboard API unavailable
     }
@@ -38,6 +75,7 @@ export function ShareReportCard({
           text: shareQuote,
           url: fullUrl,
         });
+        void trackReportShare({ publicId, channel: "share_summary" });
         return;
       } catch (err) {
         if (err instanceof Error && err.name === "AbortError") {
@@ -50,6 +88,7 @@ export function ShareReportCard({
       await navigator.clipboard.writeText(`${shareQuote} ${fullUrl}`);
       setSharedSummary(true);
       setTimeout(() => setSharedSummary(false), 2000);
+      void trackReportShare({ publicId, channel: "share_summary" });
     } catch {
       // Clipboard API unavailable
     }

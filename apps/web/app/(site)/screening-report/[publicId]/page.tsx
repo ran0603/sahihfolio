@@ -22,7 +22,7 @@ import Link from "next/link";
 import { ScreeningResult, Source, toPublicReport } from "@sahihfolio/shared";
 import { RequestUpdateForm } from "./request-update-form";
 import { SaveReportForm } from "./save-report-form";
-import { ShareReportCard } from "./share-report-card";
+import { CopyLinkButton, ShareReportCard } from "./share-report-card";
 import { getDateString } from "src/lib/date-utils";
 import { ST } from "node_modules/next/dist/shared/lib/utils";
 
@@ -172,8 +172,8 @@ export default async function ScreeningReportByIdPage({
           </div>
         )}
         <div className="rp-actions">
-          <button
-            type="button"
+          <Link
+            href="#save-report"
             className="btn btn-primary btn-sm"
             data-act="goto"
             data-t="save"
@@ -185,22 +185,10 @@ export default async function ScreeningReportByIdPage({
               aria-hidden="true"
             />{" "}
             Save by email
-          </button>
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            data-act="copy"
-          >
-            <Copy
-              className="ic"
-              size={18}
-              strokeWidth={1.5}
-              aria-hidden="true"
-            />{" "}
-            Copy link
-          </button>
-          <button
-            type="button"
+          </Link>
+          <CopyLinkButton publicId={publicId} />
+          <Link
+            href="#request-update"
             className="btn btn-ghost btn-sm"
             data-act="goto"
             data-t="request"
@@ -212,7 +200,7 @@ export default async function ScreeningReportByIdPage({
               aria-hidden="true"
             />{" "}
             Request an update
-          </button>
+          </Link>
         </div>
       </section>
       <div className="rp-grid">
@@ -505,7 +493,7 @@ export default async function ScreeningReportByIdPage({
               ))}
             </ul>
           </section>
-          <section data-m="request" className="card2 req">
+          <section id="request-update" data-m="request" className="card2 req">
             <h3>Something out of date or wrong?</h3>
             <p>
               Tell us and we’ll review this report. We don’t change a result
@@ -574,7 +562,7 @@ export default async function ScreeningReportByIdPage({
               </li>
             </ul>
           </section>
-          <section data-m="save" className="card2 save">
+          <section id="save-report" data-m="save" className="card2 save">
             <h3>Save this report</h3>
             <p className="save-p">
               We’ll email you a link to the Example Corp report. You can read it
