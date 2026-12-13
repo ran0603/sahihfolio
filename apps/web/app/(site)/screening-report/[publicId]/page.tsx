@@ -157,6 +157,20 @@ export default async function ScreeningReportByIdPage({
             <dd>{publicReport.security.sector}</dd>
           </div>
         </dl>
+        {publicReport.isStale && (
+          <div className="fmsg err" role="alert" style={{ marginTop: "12px" }}>
+            <TriangleAlert
+              className="ic"
+              size={16}
+              strokeWidth={1.5}
+              aria-hidden="true"
+            />
+            <span>
+              This report is past its review window and may not reflect the
+              latest financial filings.
+            </span>
+          </div>
+        )}
         <div className="rp-actions">
           <button
             type="button"
