@@ -95,13 +95,13 @@ export function HeroSearch({
   const filteredReports =
     query.length !== 0
       ? publishedReports.filter(
-          (report) =>
-            (selectedType === "all" || report.type === selectedType) &&
-            (report.sym.toLowerCase() === query.toLowerCase() ||
-              report.name.toLowerCase().includes(query.toLowerCase()) ||
-              report.meta.toLowerCase().includes(query.toLowerCase()) ||
-              report.reviewMeta.toLowerCase().includes(query.toLowerCase())),
-        )
+        (report) =>
+          (selectedType === "all" || report.type === selectedType) &&
+          (report.sym.toLowerCase() === query.toLowerCase() ||
+            report.name.toLowerCase().includes(query.toLowerCase()) ||
+            report.meta.toLowerCase().includes(query.toLowerCase()) ||
+            report.reviewMeta.toLowerCase().includes(query.toLowerCase())),
+      )
       : [];
 
   const handleReportClick = (report: (typeof publishedReports)[0]) => {
