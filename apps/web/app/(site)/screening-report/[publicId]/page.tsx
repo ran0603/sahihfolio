@@ -187,8 +187,8 @@ export default async function ScreeningReportByIdPage({
             Save by email
           </Link>
           <CopyLinkButton publicId={publicId} />
-          <button
-            type="button"
+          <Link
+            href="#request-update"
             className="btn btn-ghost btn-sm"
             data-act="goto"
             data-t="request"
@@ -200,7 +200,7 @@ export default async function ScreeningReportByIdPage({
               aria-hidden="true"
             />{" "}
             Request an update
-          </button>
+          </Link>
         </div>
       </section>
       <div className="rp-grid">
@@ -493,7 +493,7 @@ export default async function ScreeningReportByIdPage({
               ))}
             </ul>
           </section>
-          <section data-m="request" className="card2 req">
+          <section id="request-update" data-m="request" className="card2 req">
             <h3>Something out of date or wrong?</h3>
             <p>
               Tell us and we’ll review this report. We don’t change a result
