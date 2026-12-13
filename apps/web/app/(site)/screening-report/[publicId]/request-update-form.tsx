@@ -17,6 +17,7 @@ export function RequestUpdateForm({ publicId }: { publicId: string }) {
   const [reason, setReason] = useState("");
   const [note, setNote] = useState("");
   const [reasonError, setReasonError] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
@@ -33,9 +34,14 @@ export function RequestUpdateForm({ publicId }: { publicId: string }) {
     }
 
     setIsSubmitting(true);
+    setSubmitError(null);
     try {
       await submitReportUpdateRequest({ publicId, reason, note });
       setSubmitted(true);
+    } catch (err) {
+      setSubmitError(
+        err instanceof Error ? err.message : "Unable to send request.",
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -147,6 +153,17 @@ export function RequestUpdateForm({ publicId }: { publicId: string }) {
           </span>
         </div>
       </div>
+      {submitError && (
+        <p className="fmsg err" role="alert" style={{ marginTop: "12px" }}>
+          <TriangleAlert
+            className="ic"
+            size={16}
+            strokeWidth={1.5}
+            aria-hidden="true"
+          />
+          {submitError}
+        </p>
+      )}
       <button
         type="submit"
         className="btn btn-primary"

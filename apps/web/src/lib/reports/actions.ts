@@ -463,6 +463,10 @@ export async function getPublicReportVersions(reportId: string) {
     .orderBy(desc(screeningReportVersions.version));
 }
 
+const UPDATE_REQUEST_WINDOW_MS = 15 * 60 * 1000;
+const UPDATE_REQUEST_MAX_PER_WINDOW = 5;
+const updateRequestTimestamps = new Map<string, number[]>();
+
 export async function submitReportUpdateRequest(input: {
   publicId: string;
   reason: string;
@@ -477,6 +481,18 @@ export async function submitReportUpdateRequest(input: {
   if (note.length > 500) {
     throw new Error("Note must be 500 characters or fewer.");
   }
+
+  const now = Date.now();
+  const recent = (updateRequestTimestamps.get(input.publicId) ?? []).filter(
+    (ts) => now - ts < UPDATE_REQUEST_WINDOW_MS,
+  );
+  if (recent.length >= UPDATE_REQUEST_MAX_PER_WINDOW) {
+    throw new Error(
+      "Too many update requests for this report. Please try again later.",
+    );
+  }
+  recent.push(now);
+  updateRequestTimestamps.set(input.publicId, recent);
 
   await recordAuditLog({
     actorId: "public",
