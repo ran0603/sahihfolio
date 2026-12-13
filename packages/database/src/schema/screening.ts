@@ -77,6 +77,11 @@ export type BusinessActivity = {
   nonPermissibleRevenuePercent?: number;
   calculationBasis?: string;
   notes?: string;
+  segments?: {
+    name?: string;
+    treatment?: string;
+    revenueSharePercent?: number;
+  }[];
 };
 
 export type FinancialRatio = {

@@ -15,6 +15,7 @@ export type PublicReport = {
   publicId: string;
   version: number;
   status: "draft" | "published" | "archived";
+  summaryExplanation: string;
   security: SecuritySummary;
   methodology: MethodologySummary;
   result: keyof typeof RESULT_LABELS;
@@ -59,6 +60,7 @@ export function toPublicReport(
     publicId: report.publicId!,
     version: report.version!,
     status: report.status! as "draft" | "published" | "archived",
+    summaryExplanation: report.summaryExplanation!,
     security: security,
     methodology: methodology,
     result: report.result! as keyof typeof RESULT_LABELS,

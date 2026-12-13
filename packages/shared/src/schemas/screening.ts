@@ -84,6 +84,15 @@ export const businessActivitySchema = z.object({
   nonPermissibleRevenuePercent: z.number().min(0).max(100).optional(),
   calculationBasis: z.string().trim().optional(),
   notes: z.string().trim().optional(),
+  segments: z
+    .array(
+      z.object({
+        name: z.string().trim().min(1).max(100),
+        treatment: z.string().trim().min(1).max(100),
+        revenueSharePercent: z.number().min(0).max(100).optional(),
+      }),
+    )
+    .optional(),
 });
 
 export const financialRatioSchema = z

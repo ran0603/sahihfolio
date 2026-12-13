@@ -13,6 +13,7 @@ import {
 import { PublicReport } from "@sahihfolio/shared";
 import { getDateString } from "src/lib/date-utils";
 import { track } from "src/lib/analytics";
+import { redirect } from "next/navigation";
 
 const BROWSE_TYPES = [
   { value: "all", label: "All", count: 10 },
@@ -66,6 +67,7 @@ export function BrowseReports({
   const [selectedType, setSelectedType] = useState<string>("all");
 
   const publishedReports = publicReports.map((publicReport) => ({
+    publicId: publicReport.publicId,
     sym: publicReport.security.symbol,
     name: publicReport.security.name,
     meta: `${publicReport.security?.exchange} · ${publicReport.security?.countryCode} · ${publicReport.security?.assetType.toString().toUpperCase().replace("_", " ")}`,
@@ -84,6 +86,17 @@ export function BrowseReports({
     selectedType === "all"
       ? publishedReports
       : publishedReports.filter((report) => report.type === selectedType);
+
+  const handleReportClick = (report: (typeof publishedReports)[0]) => {
+    track("security_selected_from_browse", {
+      symbol: report.sym,
+      asset_type: report.type,
+      meta: report.meta,
+      review_meta: report.reviewMeta,
+    });
+
+    redirect(`/screening-report/${report.publicId}`);
+  };
 
   return (
     <section data-m="browse" className="browse">
@@ -129,14 +142,7 @@ export function BrowseReports({
                 data-act="open-report"
                 data-sym={report.sym}
                 aria-label={report.ariaLabel}
-                onClick={() =>
-                  track("security_selected_from_browse", {
-                    symbol: report.sym,
-                    asset_type: report.type,
-                    meta: report.meta,
-                    review_meta: report.reviewMeta,
-                  })
-                }
+                onClick={() => handleReportClick(report)}
               >
                 <span className="qm">
                   <b>
