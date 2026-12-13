@@ -530,6 +530,21 @@ export async function saveReportByEmail(input: {
   return { ok: true };
 }
 
+export async function getReportUpdateRequests() {
+  await requireAdminRole("viewer");
+  return db
+    .select({
+      id: auditLogs.id,
+      publicId: auditLogs.entityId,
+      changedFields: auditLogs.changedFields,
+      createdAt: auditLogs.createdAt,
+    })
+    .from(auditLogs)
+    .where(eq(auditLogs.action, "report.update_requested"))
+    .orderBy(desc(auditLogs.createdAt))
+    .limit(50);
+}
+
 export async function getReportAuditEvents(reportId: string) {
   await requireAdminRole("viewer");
   return db

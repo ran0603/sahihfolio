@@ -1,6 +1,7 @@
 import { db, screeningReports, securities } from "@sahihfolio/database";
 import { desc, eq } from "drizzle-orm";
 import { requireAdminRole } from "src/lib/auth/require-admin-role";
+import { getReportUpdateRequests } from "src/lib/reports/actions";
 import ScreeningReportsClient, {
   type ReportResult,
   type ReportStatus,
@@ -98,5 +99,56 @@ export default async function AdminScreeningReportsPage() {
     issues: [],
   }));
 
-  return <ScreeningReportsClient initialReports={initialReports} />;
+  const updateRequests = await getReportUpdateRequests();
+
+  return (
+    <>
+      <ScreeningReportsClient initialReports={initialReports} />
+      <section style={{ marginTop: "32px" }}>
+        <h2 style={{ fontSize: "18px", fontWeight: 600, marginBottom: "12px" }}>
+          Update requests ({updateRequests.length})
+        </h2>
+        {updateRequests.length === 0 ? (
+          <p style={{ color: "#666", fontSize: "14px" }}>
+            No update requests yet.
+          </p>
+        ) : (
+          <div style={{ overflowX: "auto" }}>
+            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "14px" }}>
+              <thead>
+                <tr style={{ borderBottom: "1px solid #e5e7eb", textAlign: "left" }}>
+                  <th style={{ padding: "8px 12px" }}>Report</th>
+                  <th style={{ padding: "8px 12px" }}>Reason</th>
+                  <th style={{ padding: "8px 12px" }}>Note</th>
+                  <th style={{ padding: "8px 12px" }}>Requested</th>
+                </tr>
+              </thead>
+              <tbody>
+                {updateRequests.map((req) => {
+                  const fields = req.changedFields as Record<
+                    string,
+                    { after?: string }
+                  > | null;
+                  const reason = fields?.reason?.after ?? "—";
+                  const note = fields?.note?.after ?? "—";
+                  return (
+                    <tr key={req.id} style={{ borderBottom: "1px solid #f3f4f6" }}>
+                      <td style={{ padding: "8px 12px", fontFamily: "monospace" }}>
+                        {req.publicId}
+                      </td>
+                      <td style={{ padding: "8px 12px" }}>{reason}</td>
+                      <td style={{ padding: "8px 12px" }}>{note}</td>
+                      <td style={{ padding: "8px 12px" }}>
+                        {formatReviewDate(req.createdAt)}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+    </>
+  );
 }
