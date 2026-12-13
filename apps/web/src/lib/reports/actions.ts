@@ -530,6 +530,23 @@ export async function saveReportByEmail(input: {
   return { ok: true };
 }
 
+export async function trackReportShare(input: {
+  publicId: string;
+  channel: "copy_link" | "share_summary";
+}) {
+  await recordAuditLog({
+    actorId: "public",
+    action: "report.shared",
+    entityType: "screening_report",
+    entityId: input.publicId,
+    changedFields: {
+      channel: { before: undefined, after: input.channel },
+    },
+  });
+
+  return { ok: true };
+}
+
 export async function getReportUpdateRequests() {
   await requireAdminRole("viewer");
   return db
