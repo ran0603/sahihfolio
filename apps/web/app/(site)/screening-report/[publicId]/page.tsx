@@ -22,7 +22,7 @@ import Link from "next/link";
 import { ScreeningResult, Source, toPublicReport } from "@sahihfolio/shared";
 import { RequestUpdateForm } from "./request-update-form";
 import { SaveReportForm } from "./save-report-form";
-import { ShareReportCard } from "./share-report-card";
+import { CopyLinkButton, ShareReportCard } from "./share-report-card";
 import { getDateString } from "src/lib/date-utils";
 import { ST } from "node_modules/next/dist/shared/lib/utils";
 
@@ -186,19 +186,7 @@ export default async function ScreeningReportByIdPage({
             />{" "}
             Save by email
           </Link>
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            data-act="copy"
-          >
-            <Copy
-              className="ic"
-              size={18}
-              strokeWidth={1.5}
-              aria-hidden="true"
-            />{" "}
-            Copy link
-          </button>
+          <CopyLinkButton publicId={publicId} />
           <button
             type="button"
             className="btn btn-ghost btn-sm"

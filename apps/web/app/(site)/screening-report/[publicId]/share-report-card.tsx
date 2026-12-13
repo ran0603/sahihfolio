@@ -3,6 +3,40 @@
 import { useState } from "react";
 import { Check, Copy, Share2 } from "lucide-react";
 
+export function CopyLinkButton({ publicId }: { publicId: string }) {
+  const [copied, setCopied] = useState(false);
+
+  async function handleCopy() {
+    const url =
+      typeof window !== "undefined"
+        ? window.location.href
+        : `https://sahihfolio.com/screening-report/${publicId}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard API unavailable
+    }
+  }
+
+  return (
+    <button
+      type="button"
+      className="btn btn-secondary btn-sm"
+      data-act="copy"
+      onClick={handleCopy}
+    >
+      {copied ? (
+        <Check className="ic" size={18} strokeWidth={1.5} aria-hidden="true" />
+      ) : (
+        <Copy className="ic" size={18} strokeWidth={1.5} aria-hidden="true" />
+      )}{" "}
+      {copied ? "Copied" : "Copy link"}
+    </button>
+  );
+}
+
 export function ShareReportCard({
   publicId,
   companyName,
