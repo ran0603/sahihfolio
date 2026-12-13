@@ -78,9 +78,9 @@ export type BusinessActivity = {
   calculationBasis?: string;
   notes?: string;
   segments?: {
-    name: string;
-    treatment: string;
-    revenueSharePercent: number;
+    name?: string;
+    treatment?: string;
+    revenueSharePercent?: number;
   }[];
 };
 

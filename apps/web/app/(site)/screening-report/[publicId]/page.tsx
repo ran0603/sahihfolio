@@ -14,9 +14,15 @@ import {
   Share2,
   TriangleAlert,
 } from "lucide-react";
-import { getPublicPublishedReport } from "src/lib/reports/actions";
+import {
+  getPublicPublishedReport,
+  getPublicReportVersions,
+} from "src/lib/reports/actions";
 import Link from "next/link";
 import { ScreeningResult, Source, toPublicReport } from "@sahihfolio/shared";
+import { RequestUpdateForm } from "./request-update-form";
+import { SaveReportForm } from "./save-report-form";
+import { ShareReportCard } from "./share-report-card";
 import { getDateString } from "src/lib/date-utils";
 import { ST } from "node_modules/next/dist/shared/lib/utils";
 
@@ -87,6 +93,7 @@ export default async function ScreeningReportByIdPage({
   const { publicId } = await params;
 
   const report = await getPublicPublishedReport(publicId);
+  const versions = await getPublicReportVersions(report.id);;
   const publicReport = toPublicReport(
     report,
     report.security,
@@ -319,15 +326,15 @@ export default async function ScreeningReportByIdPage({
                 </div>
                 {publicReport.businessActivity.nonPermissibleActivities.length >
                   0 && (
-                  <div>
-                    <dt>Identified activities: </dt>
-                    <dd>
-                      {publicReport.businessActivity.nonPermissibleActivities.join(
-                        "; ",
-                      )}
-                    </dd>
-                  </div>
-                )}
+                    <div>
+                      <dt>Identified activities: </dt>
+                      <dd>
+                        {publicReport.businessActivity.nonPermissibleActivities.join(
+                          "; ",
+                        )}
+                      </dd>
+                    </div>
+                  )}
               </dl>
             </div>
             {publicReport.businessActivity.notes && (
@@ -372,121 +379,60 @@ export default async function ScreeningReportByIdPage({
                   </tr>
                 </thead>
                 <tbody>
-                  <tr className="">
-                    <th scope="row">Non-permissible income</th>
-                    <td className="n">1.8%</td>
-                    <td className="n">≤ 5%</td>
-                    <td>
-                      <span className="badge b-pos">
-                        <CircleCheck
-                          className="ic"
-                          size={14}
-                          strokeWidth={1.5}
-                          aria-hidden="true"
-                        />
-                        Pass
-                      </span>
-                    </td>
-                  </tr>
-                  <tr className="">
-                    <th scope="row">Interest-bearing debt ÷ total assets</th>
-                    <td className="n">12.4%</td>
-                    <td className="n">≤ 30%</td>
-                    <td>
-                      <span className="badge b-pos">
-                        <CircleCheck
-                          className="ic"
-                          size={14}
-                          strokeWidth={1.5}
-                          aria-hidden="true"
-                        />
-                        Pass
-                      </span>
-                    </td>
-                  </tr>
-                  <tr className="">
-                    <th scope="row">
-                      Interest-bearing securities ÷ total assets
-                    </th>
-                    <td className="n">3.1%</td>
-                    <td className="n">≤ 30%</td>
-                    <td>
-                      <span className="badge b-pos">
-                        <CircleCheck
-                          className="ic"
-                          size={14}
-                          strokeWidth={1.5}
-                          aria-hidden="true"
-                        />
-                        Pass
-                      </span>
-                    </td>
-                  </tr>
+                  {publicReport.financialRatios?.map((ratio) => (
+                    <tr key={ratio.key} className={ratio.passes ? "" : "fail"}>
+                      <th scope="row">{ratio.label}</th>
+                      <td className="n">{ratio.value}%</td>
+                      <td className="n"> ≤ {ratio.threshold}%</td>
+                      <td>
+                        <span className={`badge ${ratio.passes ? "b-pos" : "b-warn"}`}>
+                          {ratio.passes ?
+                            <CircleCheck
+                              className="ic"
+                              size={14}
+                              strokeWidth={1.5}
+                              aria-hidden="true"
+                            /> : <TriangleAlert className="ic"
+                              size={14}
+                              strokeWidth={1.5}
+                              aria-hidden="true" />}
+                          {ratio.passes ? "Pass" : "Does not meet"}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>
             <div className="acts">
-              <details className="wk" data-wk="np">
-                <summary>Show working: Non-permissible income</summary>
-                <div className="wk-b">
-                  <p>Formula</p>
-                  <span className="f">
-                    Non-permissible revenue ÷ total revenue
-                  </span>
-                  <dl>
-                    <dt>Non-permissible revenue</dt>
-                    <dd>USD 742 million</dd>
-                    <dt>Total revenue</dt>
-                    <dd>USD 41,200 million</dd>
-                    <dt>Result</dt>
-                    <dd>1.8%</dd>
-                    <dt>Threshold</dt>
-                    <dd>≤ 5%</dd>
-                  </dl>
-                </div>
-              </details>
-              <details className="wk" data-wk="debt">
-                <summary>
-                  Show working: Interest-bearing debt ÷ total assets
-                </summary>
-                <div className="wk-b">
-                  <p>Formula</p>
-                  <span className="f">
-                    Interest-bearing debt ÷ total assets
-                  </span>
-                  <dl>
-                    <dt>Interest-bearing debt</dt>
-                    <dd>USD 9,300 million</dd>
-                    <dt>Total assets</dt>
-                    <dd>USD 75,000 million</dd>
-                    <dt>Result</dt>
-                    <dd>12.4%</dd>
-                    <dt>Threshold</dt>
-                    <dd>≤ 30%</dd>
-                  </dl>
-                </div>
-              </details>
-              <details className="wk" data-wk="sec">
-                <summary>
-                  Show working: Interest-bearing securities ÷ total assets
-                </summary>
-                <div className="wk-b">
-                  <p>Formula</p>
-                  <span className="f">
-                    Interest-bearing securities ÷ total assets
-                  </span>
-                  <dl>
-                    <dt>Interest-bearing securities</dt>
-                    <dd>USD 2,325 million</dd>
-                    <dt>Total assets</dt>
-                    <dd>USD 75,000 million</dd>
-                    <dt>Result</dt>
-                    <dd>3.1%</dd>
-                    <dt>Threshold</dt>
-                    <dd>≤ 30%</dd>
-                  </dl>
-                </div>
-              </details>
+              {publicReport.financialRatios?.map((ratio) => (
+                <details className="wk" data-wk={ratio.key} key={ratio.key}>
+                  <summary>Show working: {ratio.label}</summary>
+                  <div className="wk-b">
+                    <p>Formula</p>
+                    <span className="f">{ratio.formula}</span>
+                    <dl>
+                      <dt>Inputs</dt>
+                      <dd>
+                        {ratio.inputs &&
+                          Object.entries(ratio.inputs).map(([label, value]) => (
+                            <span key={label}>
+                              {label}: {value}
+                            </span>
+                          ))}
+                      </dd>
+                      <dt>Total revenue</dt>
+                      <dd>USD 41,200 million</dd>
+                      <dt>Value</dt>
+                      <dd>{ratio.value} {ratio.unit}</dd>
+                      <dt>Threshold</dt>
+                      <dd>≤ {ratio.threshold} {ratio.unit}</dd>
+                      <dt>Passes</dt>
+                      <dd>{ratio.passes ? "Pass" : "Does not meet"}</dd>
+                    </dl>
+                  </div>
+                </details>
+              ))}
             </div>
           </section>
           <section data-m="evidence" className="card2">
@@ -495,136 +441,54 @@ export default async function ScreeningReportByIdPage({
               Every material claim in this report comes from a source below.
             </p>
             <div className="srcs">
-              <div className="srcc">
-                <div className="h">
-                  <b>FY2025 annual report</b>
-                  <span className="bd">
-                    <span className="badge b-info">Annual report</span>
-                    <span className="badge b-pos">High confidence</span>
-                  </span>
+              {publicReport.sources.map((source) => (
+                <div className="srcc">
+                  <div className="h">
+                    <b>{source.label}</b>
+                    <span className="bd">
+                      <span className="badge b-info">{source.sourceType}</span>
+                      <span className="badge b-pos">{source.confidence}</span>
+                    </span>
+                  </div>
+                  <dl>
+                    <div>
+                      <dt>Retrieved</dt>
+                      <dd>{getDateString(source.retrievedAt)}</dd>
+                    </div>
+                    <div>
+                      <dt>Reviewed</dt>
+                      <dd>{getDateString(publicReport.reviewedAt!)}</dd>
+                    </div>
+                    <div>
+                      <dt>Reviewer</dt>
+                      <dd>{publicReport.reviewedBy}</dd>
+                    </div>
+                  </dl>
+                  <Link
+                    className="ext"
+                    href={source.url}
+                    data-act="source"
+                    data-n={source.label}
+                  >
+                    Open source{" "}
+                    <ExternalLink
+                      className="ic"
+                      size={14}
+                      strokeWidth={1.5}
+                      aria-hidden="true"
+                    />
+                  </Link>
                 </div>
-                <dl>
-                  <div>
-                    <dt>Retrieved</dt>
-                    <dd>12 Sep 2026</dd>
-                  </div>
-                  <div>
-                    <dt>Reviewed</dt>
-                    <dd>1 Oct 2026</dd>
-                  </div>
-                  <div>
-                    <dt>Reviewer</dt>
-                    <dd>Razan</dd>
-                  </div>
-                </dl>
-                <a
-                  className="ext"
-                  href="#"
-                  data-act="source"
-                  data-n="FY2025 annual report"
-                >
-                  Open source (page 42){" "}
-                  <ExternalLink
-                    className="ic"
-                    size={14}
-                    strokeWidth={1.5}
-                    aria-hidden="true"
-                  />
-                </a>
-              </div>
-              <div className="srcc">
-                <div className="h">
-                  <b>AAOIFI Shariah Standard No. 21 (financial paper)</b>
-                  <span className="bd">
-                    <span className="badge b-info">Scholarly body</span>
-                    <span className="badge b-pos">High confidence</span>
-                  </span>
-                </div>
-                <dl>
-                  <div>
-                    <dt>Retrieved</dt>
-                    <dd>1 Sep 2026</dd>
-                  </div>
-                  <div>
-                    <dt>Reviewed</dt>
-                    <dd>1 Oct 2026</dd>
-                  </div>
-                  <div>
-                    <dt>Reviewer</dt>
-                    <dd>Razan</dd>
-                  </div>
-                </dl>
-                <a
-                  className="ext"
-                  href="#"
-                  data-act="source"
-                  data-n="AAOIFI Shariah Standard No. 21 (financial paper)"
-                >
-                  Open source{" "}
-                  <ExternalLink
-                    className="ic"
-                    size={14}
-                    strokeWidth={1.5}
-                    aria-hidden="true"
-                  />
-                </a>
-              </div>
-              <div className="srcc">
-                <div className="h">
-                  <b>FY2025 Form 10-K filing</b>
-                  <span className="bd">
-                    <span className="badge b-info">Exchange filing</span>
-                    <span className="badge b-info">Medium confidence</span>
-                  </span>
-                </div>
-                <dl>
-                  <div>
-                    <dt>Retrieved</dt>
-                    <dd>12 Sep 2026</dd>
-                  </div>
-                  <div>
-                    <dt>Reviewed</dt>
-                    <dd>1 Oct 2026</dd>
-                  </div>
-                  <div>
-                    <dt>Reviewer</dt>
-                    <dd>Razan</dd>
-                  </div>
-                </dl>
-                <a
-                  className="ext"
-                  href="#"
-                  data-act="source"
-                  data-n="FY2025 Form 10-K filing"
-                >
-                  Open source{" "}
-                  <ExternalLink
-                    className="ic"
-                    size={14}
-                    strokeWidth={1.5}
-                    aria-hidden="true"
-                  />
-                </a>
-              </div>
+              ))}
             </div>
           </section>
           <section data-m="limits" className="card2">
             <h2>Limitations</h2>
             <p className="lim-h">ALWAYS TRUE</p>
             <ul className="lim">
-              <li>Data is based on the stated reporting period.</li>
-              <li>
-                Screening methodologies differ, so the same company can get
-                different results under another one.
-              </li>
-              <li>
-                Corporate actions, acquisitions and new disclosures can change a
-                result.
-              </li>
-              <li>A screening result is not a personal religious ruling.</li>
-              <li>
-                Verify the latest provider or scholarly guidance before acting.
-              </li>
+              {publicReport.limitations.map((limitation: string, idx: number) => (
+                <li key={"limitations_" + idx}>{limitation}</li>
+              ))}
             </ul>
           </section>
           <section data-m="request" className="card2 req">
@@ -634,146 +498,7 @@ export default async function ScreeningReportByIdPage({
               without evidence, so updates aren’t instant.
             </p>
 
-            <form className="req-f" noValidate>
-              <div className="fld">
-                <span className="lbl" id="p9-rl">
-                  Reason
-                </span>
-                <div
-                  className="chips "
-                  role="radiogroup"
-                  aria-labelledby="p9-rl"
-                >
-                  <label className="rchip">
-                    <input
-                      type="radio"
-                      name="p9-reason"
-                      data-ur=""
-                      value="A newer filing is available"
-                    />
-                    <span>
-                      <Check
-                        className="ic"
-                        size={16}
-                        strokeWidth={1.5}
-                        aria-hidden="true"
-                      />
-                      A newer filing is available
-                    </span>
-                  </label>
-                  <label className="rchip">
-                    <input
-                      type="radio"
-                      name="p9-reason"
-                      data-ur=""
-                      value="I think something is wrong"
-                    />
-                    <span>
-                      <Check
-                        className="ic"
-                        size={16}
-                        strokeWidth={1.5}
-                        aria-hidden="true"
-                      />
-                      I think something is wrong
-                    </span>
-                  </label>
-                  <label className="rchip">
-                    <input
-                      type="radio"
-                      name="p9-reason"
-                      data-ur=""
-                      value="Something is missing"
-                    />
-                    <span>
-                      <Check
-                        className="ic"
-                        size={16}
-                        strokeWidth={1.5}
-                        aria-hidden="true"
-                      />
-                      Something is missing
-                    </span>
-                  </label>
-                  <label className="rchip">
-                    <input
-                      type="radio"
-                      name="p9-reason"
-                      data-ur=""
-                      value="Other"
-                    />
-                    <span>
-                      <Check
-                        className="ic"
-                        size={16}
-                        strokeWidth={1.5}
-                        aria-hidden="true"
-                      />
-                      Other
-                    </span>
-                  </label>
-                </div>
-                <p
-                  className="fmsg err"
-                  id="p9-re"
-                  data-se=""
-                  role="alert"
-                  hidden
-                >
-                  <TriangleAlert
-                    className="ic"
-                    size={16}
-                    strokeWidth={1.5}
-                    aria-hidden="true"
-                  />
-                  Choose a reason so we know where to look.
-                </p>
-              </div>
-              <div className="fld">
-                <label className="lbl" htmlFor="p9-rn">
-                  What should we look at?{" "}
-                  <span className="opt">(optional)</span>
-                </label>
-                <textarea
-                  id="p9-rn"
-                  className="ta req-note "
-                  placeholder="For example, a link to a newer filing"
-                ></textarea>
-                <div className="cnt ">
-                  <span
-                    className="fmsg err"
-                    data-nm=""
-                    role="alert"
-                    style={{
-                      margin: 0,
-                    }}
-                    hidden
-                  >
-                    <TriangleAlert
-                      className="ic"
-                      size={16}
-                      strokeWidth={1.5}
-                      aria-hidden="true"
-                    />
-                    Keep it to 500 characters or fewer.
-                  </span>
-                  <span className="cn">0/500</span>
-                </div>
-              </div>
-              <button
-                type="submit"
-                className="btn btn-primary"
-                style={{
-                  marginTop: "18px",
-                }}
-              >
-                Request an update
-              </button>
-              <p className="fine" style={{ margin: "12px 0 0" }}>
-                No email needed. We store the reason, your note and the report
-                it refers to.
-              </p>
-            </form>
+            <RequestUpdateForm publicId={publicId} />
           </section>
           <section data-m="disc" className="disc">
             <Info
@@ -842,102 +567,19 @@ export default async function ScreeningReportByIdPage({
               without saving.
             </p>
 
-            <form className="save-form" noValidate>
-              <label className="lbl" htmlFor="p9-em">
-                Email address
-              </label>
-              <input
-                id="p9-em"
-                className="inp save-em "
-                type="email"
-                placeholder="you@example.com"
-                autoComplete="email"
-                value=""
-              />
-              <p className="fmsg err" data-se="" role="alert" hidden>
-                <TriangleAlert
-                  className="ic"
-                  size={16}
-                  strokeWidth={1.5}
-                  aria-hidden="true"
-                />
-                Enter a valid email address, for example you@example.com.
-              </p>
-              <label className="chk ">
-                <input className="rin save-cb" type="checkbox" />
-                <span>
-                  I agree to receive this email from Sahihfolio. I can
-                  unsubscribe at any time.
-                </span>
-              </label>
-              <p className="fmsg err" data-se="" role="alert" hidden>
-                <TriangleAlert
-                  className="ic"
-                  size={16}
-                  strokeWidth={1.5}
-                  aria-hidden="true"
-                />
-                Confirm that you agree to receive the email to continue.
-              </p>
-              <button
-                type="submit"
-                className="btn btn-primary full"
-                style={{ marginTop: "16px" }}
-              >
-                Email me this report
-              </button>
-            </form>
+            <SaveReportForm
+              publicId={publicId}
+              companyName={publicReport.security?.name ?? "this"}
+            />
             <p className="fine" style={{ margin: "12px 0 0" }}>
               No account needed. We store your email and the report reference.
             </p>
           </section>
-          <section data-m="share" className="card2 share">
-            <h3>Share this report</h3>
-            <label className="lbl" htmlFor="p9-lk">
-              Link
-            </label>
-            <div className="row">
-              <input
-                id="p9-lk"
-                className="inp share-lk"
-                readOnly
-                value="sahihfolio.com/screening-report/exmp-aaoifi-2026-10"
-              />
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                data-act="copy"
-                style={{ height: "48px" }}
-              >
-                <Copy
-                  className="ic"
-                  size={16}
-                  strokeWidth={1.5}
-                  aria-hidden="true"
-                />{" "}
-                Copy
-              </button>
-            </div>
-
-            <div className="quote">
-              “I read a sourced Shariah-screening report for Example Corp on
-              Sahihfolio.”
-            </div>
-            <div className="btn-row">
-              <button
-                type="button"
-                className="btn btn-ghost btn-sm"
-                data-act="share-summary"
-              >
-                <Share2
-                  className="ic"
-                  size={16}
-                  strokeWidth={1.5}
-                  aria-hidden="true"
-                />{" "}
-                Share summary
-              </button>
-            </div>
+          <ShareReportCard
+            publicId={publicId}
+            companyName={publicReport.security?.name ?? "this company"}
+          />
+          <section style={{ display: "none" }}>
             <p
               className="fine"
               style={{ display: "flex", gap: "8px", margin: "14px 0 0" }}
@@ -958,15 +600,15 @@ export default async function ScreeningReportByIdPage({
             <h3>About this report</h3>
             <dl className="meta-l">
               <dt>Report ID</dt>
-              <dd>exmp-aaoifi-2026-10</dd>
+              <dd>{publicReport.publicId}</dd>
               <dt>Version</dt>
-              <dd>v3</dd>
+              <dd>v{publicReport.version}</dd>
               <dt>Last reviewed</dt>
-              <dd>1 Oct 2026</dd>
+              <dd>{getDateString(publicReport.reviewedAt!)}</dd>
               <dt>Reviewed by</dt>
-              <dd>Razan</dd>
+              <dd>{publicReport.reviewedBy}</dd>
               <dt>ISIN</dt>
-              <dd>US0000000011</dd>
+              <dd>{publicReport.security.isin}</dd>
             </dl>
             <details
               className="wk"
@@ -980,7 +622,7 @@ export default async function ScreeningReportByIdPage({
                   strokeWidth={1.5}
                   aria-hidden="true"
                 />{" "}
-                Version history (3)
+                Version history ({publicReport.version})
               </summary>
               <div className="wk-b">
                 <p className="fine">
@@ -988,25 +630,40 @@ export default async function ScreeningReportByIdPage({
                   versions are kept for audit.
                 </p>
                 <ul className="hist">
-                  <li>
-                    <b>v3</b>
-                    <span>1 Oct 2026 · Updated for FY2025 filing</span>
-                  </li>
-                  <li>
-                    <b>v2</b>
-                    <span>3 Jul 2026 · Corrected debt definition</span>
-                  </li>
-                  <li>
-                    <b>v1</b>
-                    <span>10 Apr 2026 · First published</span>
-                  </li>
+                  {versions.length > 0 ? (
+                    versions.map((v) => {
+                      const summary =
+                        typeof v.snapshot?.editorialNotes === "string" &&
+                          v.snapshot.editorialNotes.trim().length > 0
+                          ? v.snapshot.editorialNotes.trim()
+                          : v.version === 1
+                            ? "First published"
+                            : "Published";
+                      return (
+                        <li key={v.id}>
+                          <b>v{v.version}</b>
+                          <span>
+                            {getDateString(v.createdAt)} · {summary}
+                          </span>
+                        </li>
+                      );
+                    })
+                  ) : (
+                    <li>
+                      <b>v{publicReport.version}</b>
+                      <span>
+                        {getDateString(report.publishedAt ?? report.updatedAt)} · First
+                        published
+                      </span>
+                    </li>
+                  )}
                 </ul>
               </div>
             </details>
             <p style={{ margin: "0" }}>
-              <a href="#" data-act="method">
+              <Link href="/methodology" data-act="method">
                 How we review reports
-              </a>
+              </Link>
             </p>
           </section>
         </aside>

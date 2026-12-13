@@ -43,6 +43,7 @@ export type SecuritySummary = Pick<
   | "countryCode"
   | "sector"
   | "industry"
+  | "isin"
 >;
 
 // ---------- Methodologies ----------
@@ -80,9 +81,9 @@ export interface BusinessActivityAssessment {
   calculationBasis?: string;
   notes?: string;
   segments?: {
-    name: string;
-    treatment: string;
-    revenueSharePercent: number;
+    name?: string;
+    treatment?: string;
+    revenueSharePercent?: number;
   }[];
 }
 

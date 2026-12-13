@@ -4,6 +4,7 @@ import {
   auditLogs,
   db,
   screeningReports as r,
+  screeningReportVersions,
   securities,
   screeningMethodologies as m,
   user,
@@ -447,6 +448,70 @@ export async function getReportVersions(
       and(eq(r.securityId, securityId), eq(r.methodologyId, methodologyId)),
     )
     .orderBy(desc(r.version));
+}
+
+export async function getPublicReportVersions(reportId: string) {
+  return db
+    .select({
+      id: screeningReportVersions.id,
+      version: screeningReportVersions.version,
+      snapshot: screeningReportVersions.snapshot,
+      createdAt: screeningReportVersions.createdAt,
+    })
+    .from(screeningReportVersions)
+    .where(eq(screeningReportVersions.reportId, reportId))
+    .orderBy(desc(screeningReportVersions.version));
+}
+
+export async function submitReportUpdateRequest(input: {
+  publicId: string;
+  reason: string;
+  note?: string;
+}) {
+  const reason = input.reason.trim();
+  const note = input.note?.trim() ?? "";
+
+  if (!reason) {
+    throw new Error("Reason is required.");
+  }
+  if (note.length > 500) {
+    throw new Error("Note must be 500 characters or fewer.");
+  }
+
+  await recordAuditLog({
+    actorId: "public",
+    action: "report.update_requested",
+    entityType: "screening_report",
+    entityId: input.publicId,
+    changedFields: {
+      reason: { before: undefined, after: reason },
+      ...(note ? { note: { before: undefined, after: note } } : {}),
+    },
+  });
+
+  return { ok: true };
+}
+
+export async function saveReportByEmail(input: {
+  publicId: string;
+  email: string;
+}) {
+  const email = input.email.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    throw new Error("Valid email address is required.");
+  }
+
+  await recordAuditLog({
+    actorId: "public",
+    action: "report.save_requested",
+    entityType: "screening_report",
+    entityId: input.publicId,
+    changedFields: {
+      email: { before: undefined, after: email },
+    },
+  });
+
+  return { ok: true };
 }
 
 export async function getReportAuditEvents(reportId: string) {
