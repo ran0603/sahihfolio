@@ -5,6 +5,10 @@ module.exports = [
       "**/.next/**",
       "**/dist/**",
       "**/.turbo/**",
+      "**/.open-next/**",
+      "**/.wrangler/**",
+      "**/test-results/**",
+      "**/playwright-report/**",
     ],
   },
   {

@@ -166,6 +166,7 @@ Detailed specifications and guidelines are located in the [`docs/`](./docs) dire
 - [Product Documentation](./docs/product/README.md)
   - [Options Finder Specification](./docs/product/options-finder-spec.md)
   - [MVP GitHub Issues Roadmap](./docs/product/github-issues.md)
+  - [MVP Launch Readiness Checklist](./docs/product/launch-checklist.md)
 - [Engineering Documentation](./docs/engineering/README.md)
   - [Monorepo Architecture](./docs/engineering/architecture.md)
   - [Shariah Screening Report Dev Plan](./docs/engineering/dev-plan.md)

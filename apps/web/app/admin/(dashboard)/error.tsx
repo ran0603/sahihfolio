@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import posthog from "posthog-js";
 import { Card, CardHeader, CardTitle, CardContent } from "@sahihfolio/ui";
 
 interface AdminErrorProps {
@@ -15,6 +16,12 @@ export default function AdminError({ error, reset }: AdminErrorProps) {
 
   useEffect(() => {
     console.error("Admin portal error encountered:", error);
+    if (process.env.NODE_ENV === "production" && posthog.__loaded) {
+      posthog.captureException(error, {
+        digest: error.digest,
+        boundary: "admin",
+      });
+    }
   }, [error]);
 
   const handleReset = () => {
