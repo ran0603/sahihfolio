@@ -85,6 +85,9 @@ export default function AdminShell({
 
   return (
     <>
+      <a className="skip-link" href="#main-content">
+        Skip to main content
+      </a>
       <header className="nav adm-top">
         <div className="adm-top-in">
           {isUser && (
@@ -288,7 +291,7 @@ export default function AdminShell({
           </div>
         </aside>
         <div className="scroll">
-          <main className="adm-main" data-view="">
+          <main id="main-content" tabIndex={-1} className="adm-main" data-view="">
             {children}
           </main>
         </div>

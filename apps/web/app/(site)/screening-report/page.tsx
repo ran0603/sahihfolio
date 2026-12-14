@@ -10,9 +10,9 @@ import {
   SlidersHorizontal,
   TriangleAlert,
 } from "lucide-react";
-import { BrowseReports } from "./components/BrowseReports";
-import { HeroSearch } from "./components/HeroSearch";
-// import { RequestSecurityForm } from "./components/RequestSecurityForm";
+import { BrowseReports } from "./browse-reports";
+import { HeroSearch } from "./hero-search";
+import { RequestSecurityForm } from "./request-security-form";
 import { getPublicPublishedReports } from "src/lib/reports/actions";
 import { toPublicReport } from "@sahihfolio/shared";
 
@@ -317,7 +317,7 @@ export default async function ScreeningReportsPage() {
             </div>
           </div>
         </section>
-        {/* <RequestSecurityForm /> */}
+        <RequestSecurityForm />
         <section data-m="disc" className="disc">
           <Info className="ic" size={20} strokeWidth={1.5} aria-hidden="true" />
           <div>

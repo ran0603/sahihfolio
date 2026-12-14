@@ -2,17 +2,58 @@
 
 import { useState } from "react";
 import { CircleCheck, CircleX, TriangleAlert } from "lucide-react";
+import { submitSecurityRequest } from "src/lib/reports/actions";
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function RequestSecurityForm() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [agreeEmail, setAgreeEmail] = useState(false);
   const [emailSent, setEmailSent] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [nameError, setNameError] = useState(false);
+  const [emailError, setEmailError] = useState(false);
+  const [agreeError, setAgreeError] = useState(false);
+  const [submitError, setSubmitError] = useState(false);
+  const [rateLimited, setRateLimited] = useState(false);
 
-  // Function to handle form submission
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setEmailSent(true);
+
+    const trimmedName = name.trim();
+    const trimmedEmail = email.trim();
+    const hasName = trimmedName.length > 0;
+    const isEmailValid =
+      trimmedEmail.length === 0 || EMAIL_REGEX.test(trimmedEmail);
+    const isAgreeValid = trimmedEmail.length === 0 || agreeEmail;
+
+    setNameError(!hasName);
+    setEmailError(!isEmailValid);
+    setAgreeError(!isAgreeValid);
+    setSubmitError(false);
+    setRateLimited(false);
+
+    if (!hasName || !isEmailValid || !isAgreeValid) {
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      await submitSecurityRequest({
+        query: trimmedName,
+        email: trimmedEmail || undefined,
+      });
+      setEmailSent(true);
+    } catch (err) {
+      if (err instanceof Error && err.message === "RATE_LIMITED") {
+        setRateLimited(true);
+      } else {
+        setSubmitError(true);
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleReset = () => {
@@ -20,6 +61,11 @@ export function RequestSecurityForm() {
     setEmail("");
     setAgreeEmail(false);
     setEmailSent(false);
+    setNameError(false);
+    setEmailError(false);
+    setAgreeError(false);
+    setSubmitError(false);
+    setRateLimited(false);
   };
 
   return emailSent ? (
@@ -56,33 +102,37 @@ export function RequestSecurityForm() {
         Ask us to prioritize a report. We publish a small number of fully
         sourced reports, so we can’t promise a date.
       </p>
-      <div className="alert a-error flat" role="alert">
-        <CircleX
-          className="ic a-ic"
-          size={20}
-          strokeWidth={1.5}
-          aria-hidden="true"
-        />
-        <div className="a-body">
-          <strong>We couldn’t send your request</strong>
-          <p>Nothing was lost. Try again in a moment.</p>
+      {submitError && (
+        <div className="alert a-error flat" role="alert">
+          <CircleX
+            className="ic a-ic"
+            size={20}
+            strokeWidth={1.5}
+            aria-hidden="true"
+          />
+          <div className="a-body">
+            <strong>We couldn’t send your request</strong>
+            <p>Nothing was lost. Try again in a moment.</p>
+          </div>
         </div>
-      </div>
+      )}
 
-      <div className="alert a-warning flat" role="status">
-        <TriangleAlert
-          className="ic a-ic"
-          size={20}
-          strokeWidth={1.5}
-          aria-hidden="true"
-        />
-        <div className="a-body">
-          <strong>Too many requests</strong>
-          <p>
-            Wait <span className="cdr">20</span> seconds, then try again.
-          </p>
+      {rateLimited && (
+        <div className="alert a-warning flat" role="status">
+          <TriangleAlert
+            className="ic a-ic"
+            size={20}
+            strokeWidth={1.5}
+            aria-hidden="true"
+          />
+          <div className="a-body">
+            <strong>Too many requests</strong>
+            <p>
+              Wait <span className="cdr">20</span> seconds, then try again.
+            </p>
+          </div>
         </div>
-      </div>
+      )}
 
       <form className="req-f" noValidate onSubmit={handleSubmit}>
         <div className="fld">

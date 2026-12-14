@@ -141,7 +141,6 @@ export function BrowseReports({
                 className="qrow"
                 data-act="open-report"
                 data-sym={report.sym}
-                aria-label={report.ariaLabel}
                 onClick={() => handleReportClick(report)}
               >
                 <span className="qm">
