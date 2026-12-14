@@ -153,7 +153,7 @@ export function HeroSearch({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               aria-describedby="s9-h"
-              aria-controls="s9-p"
+              aria-controls={query.trim().length > 0 ? "s9-p" : undefined}
               onFocus={() => track("screening_search_started")}
               onBlur={() =>
                 track("screening_search_submitted", {

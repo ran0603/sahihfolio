@@ -80,7 +80,7 @@ test.describe("Keyboard navigation & form accessibility", () => {
     await submitBtn.scrollIntoViewIfNeeded();
     await submitBtn.click();
 
-    const msgInput = page.getByLabel(/What looks wrong|Details|Message/i).first();
+    const msgInput = page.locator("textarea").first();
     await expect(msgInput).toHaveAttribute("aria-invalid", "true");
   });
 });

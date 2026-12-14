@@ -12,7 +12,8 @@
 }
 
 html {
-  scroll-behavior: smooth
+  scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 /* ───────── design tokens (Sahihfolio brand book v2.0) ───────── */
@@ -77,7 +78,14 @@ body {
   color: var(--text);
   font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
-  line-height: 1.55
+  line-height: 1.55;
+  overflow-x: clip;
+}
+
+p a:not(.btn):not(.chip),
+li a:not(.btn):not(.chip) {
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .sr {
