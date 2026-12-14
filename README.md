@@ -11,12 +11,12 @@ Sahihfolio is built as a web-first monorepo using **pnpm workspaces** and **Turb
 ```
 sahihfolio/
 ├─ apps/
-│  └─ web/                     # Next.js public app + admin
+│  └─ web/                     # Next.js public app + admin console (Cloudflare-ready)
 ├─ packages/
-│  ├─ database/                # Drizzle schema, migrations, seed data
-│  ├─ shared/                  # Zod schemas, types, constants, utilities
+│  ├─ database/                # Drizzle schema, migrations, and seed data
+│  ├─ shared/                  # Zod schemas, types, constants, and utilities
 │  ├─ ui/                      # Shared React components and design tokens
-│  └─ config/                  # ESLint, TypeScript, Tailwind, Prettier configs
+│  └─ config/                  # ESLint, TypeScript, Tailwind, and Prettier configs
 ├─ .github/
 │  └─ workflows/
 │     ├─ ci.yml
@@ -26,7 +26,9 @@ sahihfolio/
 │  ├─ engineering/
 │  └─ content/
 ├─ .editorconfig
+├─ .env.example
 ├─ .gitignore
+├─ CONTRIBUTING.md
 ├─ package.json
 ├─ pnpm-workspace.yaml
 ├─ turbo.json
@@ -37,13 +39,13 @@ sahihfolio/
 
 ## Workspace Packages & Apps
 
-| Package / App                              | Description                                                                                    | Technologies                          |
-| ------------------------------------------ | ---------------------------------------------------------------------------------------------- | ------------------------------------- |
-| [`apps/web`](./apps/web)                   | Next.js App Router public portal (`/`, `/find`, `/screening-report`) + `/admin` review console | Next.js 16, React 19, TypeScript      |
-| [`packages/database`](./packages/database) | PostgreSQL models, migrations, and seed scripts                                                | Drizzle ORM, Postgres.js, Drizzle Kit |
-| [`packages/shared`](./packages/shared)     | Shared domain types, Zod validation schemas, constants, and formatting utilities               | TypeScript, Zod                       |
-| [`packages/ui`](./packages/ui)             | Reusable React UI component library based on Sahihfolio brand tokens                           | React 19, TypeScript, Brand Tokens    |
-| [`packages/config`](./packages/config)     | Shared tooling configs (TypeScript, ESLint, Tailwind CSS, Prettier)                            | TypeScript, ESLint 9/10, Tailwind CSS |
+| Package / App                              | Description                                                                                    | Technologies                                     |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| [`apps/web`](./apps/web)                   | Next.js App Router public portal (`/`, `/find`, `/screening-report`) + `/admin` review console | Next.js 16, React 19, TypeScript, Tailwind CSS 4 |
+| [`packages/database`](./packages/database) | PostgreSQL models, migrations, and seed scripts                                                | Drizzle ORM, Postgres.js, Drizzle Kit            |
+| [`packages/shared`](./packages/shared)     | Shared domain types, Zod validation schemas, constants, and formatting utilities               | TypeScript, Zod                                  |
+| [`packages/ui`](./packages/ui)             | Reusable React UI component library based on Sahihfolio brand tokens                           | React 19, TypeScript, Brand Tokens               |
+| [`packages/config`](./packages/config)     | Shared tooling configs (TypeScript, ESLint, Tailwind CSS, Prettier)                            | TypeScript, ESLint, Tailwind CSS, Prettier       |
 
 ---
 
@@ -51,7 +53,7 @@ sahihfolio/
 
 ### Prerequisites
 
-- **Node.js**: `>= 24.21.0` (or `22.x` / LTS)
+- **Node.js**: `>= 24.21.0`
 - **pnpm**: `12.4.2` (`corepack enable pnpm`)
 - **PostgreSQL**: `16+`
 
@@ -66,14 +68,35 @@ cd sahihfolio
 pnpm install
 ```
 
+### Environment Variables
+
+Copy `.env.example` to `.env` and fill in your local values:
+
+```bash
+cp .env.example .env
+```
+
+| Variable              | Description                                     |
+| --------------------- | ----------------------------------------------- |
+| `DATABASE_URL`        | PostgreSQL connection string                    |
+| `NEXT_PUBLIC_APP_URL` | Base URL of the web app (`http://localhost:3000`) |
+| `RESEND_API_KEY`      | Resend API key for transactional emails         |
+| `EMAIL_FROM`          | Sender address for outgoing emails              |
+| `ADMIN_EMAIL`         | Admin email address for notifications/access    |
+
 ### Database Setup & Seeding
 
 ```bash
-# Run migrations or push schema
+# Push schema or run migrations
 pnpm --filter @sahihfolio/database db:push
+# or
+pnpm db:migrate
 
-# Seed initial countries, providers, and sample reports
-pnpm --filter @sahihfolio/database db:seed
+# Seed initial countries and screening reports
+pnpm db:seed
+
+# Seed initial providers
+pnpm db:seed:providers
 ```
 
 ### Local Development
@@ -90,16 +113,17 @@ The web application will be running at [http://localhost:3000](http://localhost:
 
 ## Available Scripts
 
-| Command                  | Purpose                                        |
-| ------------------------ | ---------------------------------------------- |
-| `pnpm dev`               | Run all apps and packages in dev mode          |
-| `pnpm build`             | Build all apps and packages for production     |
-| `pnpm lint`              | Lint workspace source code with ESLint         |
-| `pnpm typecheck`         | Run TypeScript type checks across the monorepo |
-| `pnpm test`              | Run automated test suites                      |
-| `pnpm db:migrate`        | Apply pending database migrations              |
-| `pnpm db:seed`           | Seed initial countries, and screening reports  |
-| `pnpm db:seed:providers` | Seed initial providers                         |
+| Command                  | Purpose                                            |
+| ------------------------ | -------------------------------------------------- |
+| `pnpm dev`               | Run all apps and packages in dev mode              |
+| `pnpm build`             | Build all apps and packages for production         |
+| `pnpm lint`              | Lint workspace source code with ESLint             |
+| `pnpm typecheck`         | Run TypeScript type checks across the monorepo     |
+| `pnpm test`              | Run automated test suites                          |
+| `pnpm format`            | Format code across the repo with Prettier          |
+| `pnpm db:migrate`        | Apply pending database migrations                  |
+| `pnpm db:seed`           | Seed initial countries and screening reports       |
+| `pnpm db:seed:providers` | Seed initial providers                             |
 
 ---
 
