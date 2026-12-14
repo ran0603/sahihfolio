@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import posthog from "posthog-js";
 
 interface GlobalErrorProps {
   error: Error & { digest?: string };
@@ -12,6 +13,12 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
 
   useEffect(() => {
     console.error("Critical root application error:", error);
+    if (process.env.NODE_ENV === "production" && posthog.__loaded) {
+      posthog.captureException(error, {
+        digest: error.digest,
+        boundary: "global",
+      });
+    }
   }, [error]);
 
   const handleReset = () => {

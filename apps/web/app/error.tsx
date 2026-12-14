@@ -2,11 +2,15 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import posthog from "posthog-js";
 
 interface ErrorProps {
   error: Error & { digest?: string };
   reset: () => void;
 }
+
+// Stack traces can reveal internal file paths; only show them in development.
+const showStack = process.env.NODE_ENV !== "production";
 
 export default function GlobalError({ error, reset }: ErrorProps) {
   const [showDiagnostics, setShowDiagnostics] = useState(false);
@@ -14,8 +18,13 @@ export default function GlobalError({ error, reset }: ErrorProps) {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    // Log the error to browser console / telemetry service
     console.error("Sahihfolio runtime exception captured:", error);
+    if (process.env.NODE_ENV === "production" && posthog.__loaded) {
+      posthog.captureException(error, {
+        digest: error.digest,
+        boundary: "app",
+      });
+    }
   }, [error]);
 
   const handleReset = () => {
@@ -34,7 +43,7 @@ Digest: ${error.digest || "N/A"}
 Timestamp: ${new Date().toISOString()}
 Location: ${typeof window !== "undefined" ? window.location.href : "Server"}
 User-Agent: ${typeof navigator !== "undefined" ? navigator.userAgent : "N/A"}
-Stack: ${error.stack || "N/A"}`;
+Stack: ${showStack ? error.stack || "N/A" : "hidden in production"}`;
 
     try {
       await navigator.clipboard.writeText(diagnosticText);
@@ -492,7 +501,7 @@ Stack: ${error.stack || "N/A"}`;
                   {error.message ||
                     "An unspecified application error occurred."}
                   {error.digest && `\n\n[Digest Code: ${error.digest}]`}
-                  {error.stack && `\n\n${error.stack}`}
+                  {showStack && error.stack && `\n\n${error.stack}`}
                 </div>
               </div>
             )}
