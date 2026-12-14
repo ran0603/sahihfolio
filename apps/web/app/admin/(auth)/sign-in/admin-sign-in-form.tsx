@@ -75,12 +75,13 @@ export function AdminSignInForm() {
         Sahihfolio internal tools. We’ll email you a link that works once.
       </p>
       {status === "error" && (
-        <div className="alert a-error flat" role="alert">
+        <div id="m1-lerr" className="alert a-error flat" role="alert">
           <CircleX
             className="ic a-ic"
             width={20}
             height={20}
             strokeWidth={1.5}
+            aria-hidden="true"
           />
           <div className="a-body">
             <strong>We couldn’t send the link</strong>
@@ -88,7 +89,14 @@ export function AdminSignInForm() {
           </div>
         </div>
       )}
-      <div className="lf">
+      <form
+        className="lf"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void handleSubmit();
+        }}
+        noValidate
+      >
         <div className="fld">
           <label className="lbl" htmlFor="m1-le">
             Work email
@@ -101,7 +109,8 @@ export function AdminSignInForm() {
             autoComplete="email"
             autoFocus
             placeholder="you@example.com"
-            aria-describedby="m1-lh"
+            aria-invalid={status === "error"}
+            aria-describedby={status === "error" ? "m1-lh m1-lerr" : "m1-lh"}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
@@ -110,15 +119,14 @@ export function AdminSignInForm() {
           </p>
         </div>
         <button
-          type="button"
+          type="submit"
           className="btn btn-primary"
           style={{ width: "100%", marginTop: "16px" }}
           disabled={status === "sending"}
-          onClick={handleSubmit}
         >
           {status === "sending" ? "Sending link…" : "Email me a sign-in link"}
         </button>
-      </div>
+      </form>
     </div>
   );
 }

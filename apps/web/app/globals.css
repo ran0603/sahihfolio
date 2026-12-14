@@ -89,6 +89,27 @@ body {
   white-space: nowrap
 }
 
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 1000;
+  padding: 10px 16px;
+  background: var(--brand-900);
+  color: #fff;
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+  border-radius: 0 0 8px 0;
+}
+
+.skip-link:focus-visible {
+  left: 8px;
+  top: 8px;
+  outline: 2px solid var(--acc);
+  outline-offset: 2px;
+}
+
 /* ───────── presentation board (not part of the product UI) ───────── */
 .bh {
   max-width: 1400px;
