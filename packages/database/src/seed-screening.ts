@@ -36,6 +36,7 @@ export async function seed() {
     await tx
       .insert(screeningMethodologies)
       .values({
+        id: METHODOLOGY_ID,
         slug: "aaoifi-aligned",
         name: "AAOIFI-aligned",
         description:

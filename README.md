@@ -120,6 +120,7 @@ The web application will be running at [http://localhost:3000](http://localhost:
 | `pnpm lint`              | Lint workspace source code with ESLint             |
 | `pnpm typecheck`         | Run TypeScript type checks across the monorepo     |
 | `pnpm test`              | Run automated test suites                          |
+| `pnpm test:e2e`          | Run the end-to-end acceptance suite ([details](./apps/web/tests/e2e/README.md)) |
 | `pnpm format`            | Format code across the repo with Prettier          |
 | `pnpm db:migrate`        | Apply pending database migrations                  |
 | `pnpm db:seed`           | Seed initial countries and screening reports       |
@@ -167,6 +168,7 @@ Detailed specifications and guidelines are located in the [`docs/`](./docs) dire
   - [Options Finder Specification](./docs/product/options-finder-spec.md)
   - [MVP GitHub Issues Roadmap](./docs/product/github-issues.md)
   - [MVP Launch Readiness Checklist](./docs/product/launch-checklist.md)
+  - [End-to-end acceptance suite](./apps/web/tests/e2e/README.md)
 - [Engineering Documentation](./docs/engineering/README.md)
   - [Monorepo Architecture](./docs/engineering/architecture.md)
   - [Shariah Screening Report Dev Plan](./docs/engineering/dev-plan.md)

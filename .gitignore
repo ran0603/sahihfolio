@@ -36,3 +36,7 @@ apps/web/.env
 
 # turbo
 .turbo
+
+# Playwright output
+apps/web/test-results/
+apps/web/playwright-report/

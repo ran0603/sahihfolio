@@ -1,5 +1,6 @@
 import { Resend } from "resend";
 import { adminSignInEmail } from "./admin-invite-email";
+import { writeToOutbox } from "./outbox";
 
 type SendAdminInviteEmailInput = {
   to: string;
@@ -16,6 +17,13 @@ export async function sendAdminInviteEmail({
     throw new Error("ADMIN_EMAIL_FROM is not configured.");
   }
 
+  const { subject, html, text } = adminSignInEmail({
+    signInUrl,
+    expiresInMinutes: 5,
+  });
+
+  if (await writeToOutbox({ to, from, subject, html, text })) return;
+
   if (!process.env.RESEND_API_KEY) {
     if (process.env.NODE_ENV === "test") {
       return;
@@ -24,11 +32,6 @@ export async function sendAdminInviteEmail({
   }
 
   const resend = new Resend(process.env.RESEND_API_KEY);
-
-  const { subject, html, text } = adminSignInEmail({
-    signInUrl,
-    expiresInMinutes: 5,
-  });
   const { error } = await resend.emails.send({
     from: process.env.EMAIL_FROM!,
     to,

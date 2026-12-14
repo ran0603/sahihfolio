@@ -3,6 +3,8 @@ packages:
   - "packages/*"
 
 allowBuilds:
+  '@embedded-postgres/darwin-x64': true
+  '@embedded-postgres/linux-x64': true
   core-js: false
   esbuild: true
   msgpackr-extract: true
