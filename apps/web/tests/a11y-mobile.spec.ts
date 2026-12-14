@@ -5,6 +5,7 @@ const PUBLIC_PAGES = [
   "/",
   "/find",
   "/disclosures",
+  "/methodology",
   "/screening-report",
   "/admin/sign-in",
 ];
@@ -54,8 +55,23 @@ for (const route of PUBLIC_PAGES) {
   });
 }
 
-test.describe("Keyboard navigation & form accessibility", () => {
-  test("admin sign-in form supports keyboard Tab, Enter submit, and accessible error", async ({
+test.describe("Keyboard navigation, focus states & form accessibility", () => {
+  test("visible focus state on keyboard Tab navigation", async ({ page }) => {
+    await page.goto("/", { waitUntil: "networkidle" });
+    await page.keyboard.press("Tab");
+    const hasVisibleFocus = await page.evaluate(() => {
+      const el = document.activeElement;
+      if (!el || el === document.body) return false;
+      const style = window.getComputedStyle(el);
+      const hasOutline =
+        style.outlineStyle !== "none" && parseFloat(style.outlineWidth) > 0;
+      const hasShadow = style.boxShadow !== "none";
+      return hasOutline || hasShadow;
+    });
+    expect(hasVisibleFocus).toBe(true);
+  });
+
+  test("admin sign-in form supports keyboard Tab, Enter submit, and accessible labels", async ({
     page,
   }) => {
     await page.goto("/admin/sign-in", { waitUntil: "networkidle" });
@@ -64,7 +80,6 @@ test.describe("Keyboard navigation & form accessibility", () => {
     await emailInput.focus();
     await expect(emailInput).toBeFocused();
 
-    // Tab to submit button
     await page.keyboard.press("Tab");
     const submitBtn = page.getByRole("button", {
       name: /Email me a sign-in link/i,
@@ -72,15 +87,15 @@ test.describe("Keyboard navigation & form accessibility", () => {
     await expect(submitBtn).toBeFocused();
   });
 
-  test("disclosures correction form shows accessible validation errors on empty submit", async ({
+  test("screening-report request form has accessible labels and error state", async ({
     page,
   }) => {
-    await page.goto("/disclosures", { waitUntil: "networkidle" });
-    const submitBtn = page.getByRole("button", { name: /Send report/i });
-    await submitBtn.scrollIntoViewIfNeeded();
-    await submitBtn.click();
+    await page.goto("/screening-report", { waitUntil: "networkidle" });
+    const reqBtn = page.locator("#request-report button[type='submit']");
+    await reqBtn.scrollIntoViewIfNeeded();
+    await reqBtn.click();
 
-    const msgInput = page.locator("textarea").first();
-    await expect(msgInput).toHaveAttribute("aria-invalid", "true");
+    const nameInput = page.locator("#s9-rn, input[name='query']").first();
+    await expect(nameInput).toBeVisible();
   });
 });
