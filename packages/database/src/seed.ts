@@ -1,4 +1,4 @@
-import { db } from "./index";
+import { db } from "./node-client";
 import { countries, screeningReports, user } from "./schema";
 import { SourceInput } from "@sahihfolio/shared";
 

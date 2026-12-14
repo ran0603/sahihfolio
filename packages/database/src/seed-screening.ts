@@ -1,4 +1,4 @@
-import { db } from ".";
+import { db } from "./node-client";
 import {
   securities,
   screeningMethodologies,

@@ -1,8 +1,8 @@
 # MVP launch readiness checklist (Issue 27)
 
-**Last run:** 2026-12-14 · **Branch:** `26-write-product-documentation` · **Production:** https://sahihfolio.com
+**Last run:** 2026-12-14 · **Branch:** `27-prepare-mvp-launch-checklist` · **Production:** https://sahihfolio.com
 
-**Verdict: NOT READY TO LAUNCH.** Production can't reach its database: every database-backed route returns HTTP 500 after a 30-second timeout. Until that's fixed, the core finder flow, email capture, the disclosures page and screening reports don't work in production. There are two more launch blockers in the data: no provider has been formally reviewed, and four of the five launch countries have no source URLs.
+**Verdict: NOT READY TO LAUNCH.** Production can't reach its database: every database-backed route returns HTTP 500 after a 30-second timeout. The fix is on this branch and verified on the local Workers runtime, but it isn't deployed yet (P0-1). Two data blockers remain: no provider has been formally reviewed, and four of the five launch countries have no source URLs.
 
 Legend: ✅ pass · ❌ fail (P0, blocks launch) · ⚠️ pass with follow-ups · ⏳ needs a manual or production check
 
@@ -13,7 +13,7 @@ Legend: ✅ pass · ❌ fail (P0, blocks launch) · ⚠️ pass with follow-ups 
 | 3   | Finder end-to-end flow                        | ❌                                       |
 | 4   | Email capture and transactional email         | ❌                                       |
 | 5   | Analytics events                              | ✅ fixed on this branch, needs deploying |
-| 6   | Methodology and disclosures pages             | ❌ (`/disclosures` 500s)                 |
+| 6   | Methodology and disclosures pages             | ❌ until P0-1 fix is deployed            |
 | 7   | Accessibility and mobile QA                   | ✅ (with coverage gaps)                  |
 | 8   | No unsupported compliance claims published    | ✅                                       |
 | 9   | Production monitoring and error tracking      | ✅ added on this branch, needs deploying |
@@ -28,9 +28,8 @@ Legend: ✅ pass · ❌ fail (P0, blocks launch) · ⚠️ pass with follow-ups 
 - **Reproduced locally:** I ran the built Worker with `wrangler dev` against the same Neon database and got the same 500s. These are the logs (now visible thanks to the new `onRequestError` hook):
   1. `ERR_OPTION_NOT_IMPLEMENTED: The options.rejectUnauthorized option is not implemented`. postgres.js turns `sslmode=require` into `rejectUnauthorized: false`, and the Workers `node:tls` shim doesn't support that option.
   2. With `ssl: "verify-full"` that error goes away, but the TLS upgrade then fails with `Cannot call releaseLock() on a reader with outstanding read promises`, followed by `CONNECT_TIMEOUT`. Using direct TLS (`sslnegotiation: "direct"`) fails on `ALPNProtocols`. Making `postgres` a `serverExternalPackages` entry so the bundler picks its `workerd` build doesn't help either.
-- **Recommended fix:** in the Worker, stop using postgres.js over raw TLS. Either:
-  - **(a)** use Neon's serverless driver (`@neondatabase/serverless`) with `drizzle-orm/neon-serverless`, which runs over WebSockets and is built for Workers. The codebase has one `.transaction(` call, and this driver supports transactions. **Or**
-  - **(b)** put a Cloudflare **Hyperdrive** binding in front of Neon. The Worker then connects to Hyperdrive without TLS, and Hyperdrive handles TLS to Neon.
+- **Fix (on this branch, not deployed):** `packages/database/src/index.ts` now uses Neon's HTTP driver (`@neondatabase/serverless` with `drizzle-orm/neon-http`) when `DATABASE_URL` is a `*.neon.tech` host, and postgres.js for anything else (local Postgres, CI). The HTTP driver sends each query as a single `fetch`, so it runs on Workers and a shared module-level client is safe. It doesn't support interactive transactions. The app doesn't use them, and better-auth's Drizzle adapter only does for MySQL. The seed scripts, which use a transaction, now import the Node-only `packages/database/src/node-client.ts` (postgres.js).
+- **Verified locally:** I ran the built Worker in `wrangler dev` against the production Neon database. `/api/countries`, `/disclosures`, `/screening-report`, `/results/:publicId` and `/screening-report/:publicId` all return 200 in 0.04–0.45 s (previously 500 after 30 s), with no errors in the Worker log. I didn't exercise the finder's `POST /api/find-options` because it writes to production. Run it after deploy (check 3).
 - **Also check:** `wrangler.jsonc` has no `compatibility_flags`. OpenNext requires `nodejs_compat`. Confirm whether it's set in the Cloudflare dashboard, and if so, move it into `wrangler.jsonc` so the config lives in source.
 - **Done when:** `curl https://sahihfolio.com/api/countries` returns 200 in under 2 s, and the finder run in check 3 passes in production.
 
