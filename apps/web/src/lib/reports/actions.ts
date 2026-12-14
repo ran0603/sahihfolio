@@ -547,6 +547,50 @@ export async function trackReportShare(input: {
   return { ok: true };
 }
 
+const SECURITY_REQUEST_WINDOW_MS = 15 * 60 * 1000;
+const SECURITY_REQUEST_MAX_PER_WINDOW = 5;
+const securityRequestTimestamps: number[] = [];
+
+export async function submitSecurityRequest(input: {
+  query: string;
+  email?: string;
+}) {
+  const query = input.query.trim();
+  const email = input.email?.trim() ?? "";
+
+  if (!query) {
+    throw new Error("Ticker, name, or ISIN is required.");
+  }
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    throw new Error("Enter a valid email address.");
+  }
+
+  const now = Date.now();
+  while (
+    securityRequestTimestamps.length > 0 &&
+    now - securityRequestTimestamps[0]! >= SECURITY_REQUEST_WINDOW_MS
+  ) {
+    securityRequestTimestamps.shift();
+  }
+  if (securityRequestTimestamps.length >= SECURITY_REQUEST_MAX_PER_WINDOW) {
+    throw new Error("RATE_LIMITED");
+  }
+  securityRequestTimestamps.push(now);
+
+  await recordAuditLog({
+    actorId: "public",
+    action: "security.requested",
+    entityType: "security",
+    entityId: query,
+    changedFields: {
+      query: { before: undefined, after: query },
+      ...(email ? { email: { before: undefined, after: email } } : {}),
+    },
+  });
+
+  return { ok: true };
+}
+
 export async function getReportUpdateRequests() {
   await requireAdminRole("viewer");
   return db
