@@ -127,6 +127,38 @@ The web application will be running at [http://localhost:3000](http://localhost:
 
 ---
 
+## Deployment Process
+
+Sahihfolio's web application (`@sahihfolio/web`) is configured for **Cloudflare** deployment using `@opennextjs/cloudflare` and `wrangler`:
+
+```bash
+# Build Next.js + OpenNext Cloudflare bundle
+pnpm --filter @sahihfolio/web build
+
+# Preview the Cloudflare bundle locally
+pnpm --filter @sahihfolio/web preview
+
+# Build and deploy to Cloudflare
+pnpm --filter @sahihfolio/web deploy
+```
+
+### Pull Request Previews
+
+Pull requests trigger `.github/workflows/deploy-preview.yml`, which spins up a PostgreSQL 16 service, runs `pnpm --filter @sahihfolio/database db:migrate`, and builds `@sahihfolio/web` to verify the deployment bundle.
+
+---
+
+## Content-Review Workflow
+
+Content and screening data are managed through the `/admin` dashboard (`apps/web/app/admin/(dashboard)/`):
+
+- **Countries** (`/admin/countries`): Manage supported jurisdictions and regional availability.
+- **Providers** (`/admin/providers`): Review, add, and update halal investing platforms and routes.
+- **Screening Reports** (`/admin/screening-reports`): Review submitted Shariah screening reports and manage their publication status.
+- **Notifications**: Transactional emails for report submissions and admin alerts are sent via Resend (`RESEND_API_KEY`, `EMAIL_FROM`, `ADMIN_EMAIL`).
+
+---
+
 ## Documentation
 
 Detailed specifications and guidelines are located in the [`docs/`](./docs) directory:
