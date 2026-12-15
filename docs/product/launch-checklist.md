@@ -2,7 +2,7 @@
 
 **Last run:** 2026-12-14 · **Branch:** `27-prepare-mvp-launch-checklist` · **Production:** https://sahihfolio.com
 
-**Verdict: NOT READY TO LAUNCH.** Production can't reach its database: every database-backed route returns HTTP 500 after a 30-second timeout. The fix is on this branch and verified on the local Workers runtime, but it isn't deployed yet (P0-1). Two data blockers remain: no provider has been formally reviewed, and four of the five launch countries have no source URLs.
+**Verdict: NOT READY TO LAUNCH.** Production can't reach its database: every database-backed route returns HTTP 500 after a 30-second timeout. The fix is on this branch and verified on the local Workers runtime, but it isn't deployed yet (P0-1). Two data blockers remain: no provider has been formally reviewed, and four of the five launch countries have no source URLs. The end-to-end acceptance suite then found three more P0s in the app itself: the finder never shows results (P0-4), providers listed in more than one country never appear in the finder (P0-5), and draft screening reports are public (P0-6).
 
 Legend: ✅ pass · ❌ fail (P0, blocks launch) · ⚠️ pass with follow-ups · ⏳ needs a manual or production check
 
@@ -10,7 +10,7 @@ Legend: ✅ pass · ❌ fail (P0, blocks launch) · ⚠️ pass with follow-ups 
 | --- | --------------------------------------------- | ---------------------------------------- |
 | 1   | 3–5 countries have complete provider data     | ⚠️                                       |
 | 2   | 10–20 provider records reviewed and published | ❌                                       |
-| 3   | Finder end-to-end flow                        | ❌                                       |
+| 3   | Finder end-to-end flow                        | ❌ P0-4, P0-5                            |
 | 4   | Email capture and transactional email         | ❌                                       |
 | 5   | Analytics events                              | ✅ fixed on this branch, needs deploying |
 | 6   | Methodology and disclosures pages             | ❌ until P0-1 fix is deployed            |
@@ -42,6 +42,18 @@ All 21 published providers have `review_status = draft`, `reviewed_by = NULL` an
 `source_urls` is empty for **US, GB, MY and SG**. Only CA has sources (CIRO and CRA). Add the regulator and tax-authority URLs that support each country's `regulatory_notes` and `restrictions`.
 
 ---
+
+### P0-4: The finder never reaches the results page
+
+`handleSubmit` in `apps/web/app/(site)/find/page.tsx` reads `data.output.matches`, `data.dataVersion` and `data.publicId`. `POST /api/find-options` returns `{ resultId, country, matches: { matches, exclusions }, disclaimer }`. The handler throws `TypeError: Cannot read properties of undefined (reading 'matches')` after the snapshot is saved, so every visitor stays on step 5 and `finder_completed` is never tracked. This happens on any database, not only in production. Found by the e2e suite (#10, #14, #25).
+
+### P0-5: Providers offered in more than one country never appear in the finder
+
+`getProvidersByCountry` (`apps/web/src/lib/providers/get-provider-by-country.ts`) filters with `eq(providers.countries, [country])`: exact equality on the whole array. Any provider whose `countries` lists two or more codes (Interactive Brokers, Wahed Invest and others) is never matched. Use a containment check (`countries @> '["MY"]'`). Found by e2e #6.
+
+### P0-6: Draft screening reports are publicly readable
+
+`getPublicPublishedReport` (`apps/web/src/lib/reports/actions.ts`) has no `status = 'published'` filter, so `/screening-report/<publicId>` renders drafts. An unknown id throws (HTTP 500) instead of returning 404. Found by e2e #22.
 
 ## 1. Launch countries have complete provider data ⚠️
 
@@ -147,8 +159,29 @@ To finish after deploy:
 | `npx playwright test`                 | ✅ 27/27                                  |
 | `pnpm --filter @sahihfolio/web build` | ✅ with the new instrumentation           |
 
+## End-to-end acceptance suite (2026-12-14)
+
+`pnpm test:e2e` runs a Playwright test for each of the 83 acceptance criteria in `github-issues.md`. It uses a throwaway local database seeded by the real seed scripts. See [`apps/web/tests/e2e/README.md`](../../apps/web/tests/e2e/README.md). Criteria the product doesn't meet yet are marked `test.fail(true, "BUG: …")`, so the suite stays green and lists each defect.
+
+Defects found, beyond P0-4 to P0-6 above:
+
+| Criterion                          | Defect                                                                                                                                                                                                    |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| #4 Shared schemas have unit tests  | `correction`, `country`, `result-snapshot`, `source` and `uuid` schemas have no tests.                                                                                                                    |
+| #4 No duplicated domain enums      | `INVESTOR_TYPES`, `FEE_KINDS` and `PROVIDER_TYPES` are redefined in `apps/web`.                                                                                                                           |
+| #5 Schema changes can be generated | The drizzle-kit snapshot lacks the better-auth tables, so `db:generate` emits a destructive migration (drops `users`).                                                                                    |
+| #7 Server-side publish check       | `publishProvider` never calls `assertPublishable`; only the disabled button stops it. Found by code review; the UI can't reach it.                                                                        |
+| #10 Clear errors                   | Finder step errors are always `hidden` and Continue doesn't validate.                                                                                                                                     |
+| #16 Preview                        | The provider edit page's "Preview by country" panel is hard-coded (MY, SG, AE) and its buttons do nothing.                                                                                                |
+| #17 Discoverable                   | The finder's "How we source data" link goes to `#`.                                                                                                                                                       |
+| #21 Publishing creates a version   | No admin UI publishes a report (the Publish button is unwired), and `publishReport` never writes a `screening_report_versions` row.                                                                       |
+| #21 Exact preview                  | The admin report preview renders its own ratio table, not the public page.                                                                                                                                |
+| #23 Methodology                    | The report labels the methodology only when its slug is `aaoifi`; the seed uses `aaoifi-aligned`, so it says "Result differs by methodology".                                                             |
+| #24 Save, update requests          | `saveReportByEmail`, `submitReportUpdateRequest`, `trackReportShare` and `submitSecurityRequest` write `audit_logs.actor_id = 'public'` into a uuid column and fail. Saving a report also sends no email. |
+| #26 README                         | `.env.example` lacks `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL`.                                                                                                                                          |
+
 ## Acceptance criteria
 
-- [ ] **All P0 issues are closed.** Blocked by P0-1, P0-2 and P0-3. Also confirm issues 1–18 and 25–26 are closed on GitHub (I couldn't check this; the GitHub connector isn't authorized in this session).
-- [ ] **Core user flow works in production.** Blocked by P0-1.
+- [ ] **All P0 issues are closed.** Blocked by P0-1 to P0-6. Also confirm issues 1–18 and 25–26 are closed on GitHub (I couldn't check this; the GitHub connector isn't authorized in this session).
+- [ ] **Core user flow works in production.** Blocked by P0-1 and P0-4.
 - [ ] **Legal, editorial and accessibility checks pass.** Accessibility ✅ and claims ✅. Editorial is blocked by P0-2 and P0-3.

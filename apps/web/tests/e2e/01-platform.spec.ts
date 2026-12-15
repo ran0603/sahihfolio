@@ -138,6 +138,10 @@ test.describe("Issue 4 — Create shared package for types and validation", () =
   });
 
   test("#4 Shared schemas have unit tests.", () => {
+    test.fail(
+      true,
+      "BUG: correction, country, result-snapshot, source and uuid schemas in packages/shared/src/schemas have no tests.",
+    );
     const schemaDir = join(repo, "packages/shared/src/schemas");
     const tests = readdirSync(join(schemaDir, "__tests__")).join(" ");
     const schemas = readdirSync(schemaDir).filter(
@@ -150,6 +154,10 @@ test.describe("Issue 4 — Create shared package for types and validation", () =
   });
 
   test("#4 No duplicated domain enums exist in `apps/web`.", () => {
+    test.fail(
+      true,
+      "BUG: INVESTOR_TYPES (find/page.tsx), FEE_KINDS and PROVIDER_TYPES (admin provider edit) redefine @sahihfolio/shared constants.",
+    );
     const constantsDir = join(repo, "packages/shared/src/constants");
     const shared = readdirSync(constantsDir)
       .map((f) => readFileSync(join(constantsDir, f), "utf8"))
@@ -181,6 +189,10 @@ test.describe("Issue 5 — Set up PostgreSQL database package", () => {
   });
 
   test("#5 Schema changes can be generated and applied.", () => {
+    test.fail(
+      true,
+      "BUG: drizzle-kit snapshot (migrations/meta/0008) lacks the better-auth tables; `db:generate` emits a migration that drops `users` and recreates user/session/account/verification.",
+    );
     // Generate against a copy of the migrations: no new migration means the
     // committed migrations match the Drizzle schema exactly.
     const tmp = execFileSync("mktemp", ["-d"]).toString().trim();

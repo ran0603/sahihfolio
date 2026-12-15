@@ -1,5 +1,6 @@
 import { test as base, expect, type Page } from "@playwright/test";
 import { readdir, readFile } from "node:fs/promises";
+import { randomUUID } from "node:crypto";
 import { join } from "node:path";
 import { E2E_BASE_URL, E2E_OUTBOX_DIR, E2E_USERS } from "./env.mjs";
 
@@ -167,7 +168,9 @@ export const test = base.extend<Fixtures>({
   },
 
   inbox: async ({}, use, testInfo) => {
-    const id = `${testInfo.testId}-${testInfo.retry}`.replace(
+    // Random suffix: the outbox folder outlives a run, so the test id alone
+    // would match emails from earlier runs.
+    const id = `${testInfo.testId}${randomUUID().slice(0, 8)}`.replace(
       /[^a-z0-9]/gi,
       "",
     );

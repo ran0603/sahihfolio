@@ -101,7 +101,9 @@ test.describe("Issue 20 — Build screening-ratio calculation module", () => {
     page,
   }) => {
     await page.goto(REPORT_URL);
-    const ratios = page.locator("details.wk");
+    const ratios = page
+      .locator("details.wk")
+      .filter({ has: page.locator(".f") });
     expect(await ratios.count()).toBeGreaterThanOrEqual(3);
     for (const ratio of await ratios.all()) {
       await ratio.locator("summary").click();
@@ -157,6 +159,10 @@ test.describe("Issue 21 — Build screening-report admin workflow", () => {
     page,
     signInAs,
   }) => {
+    test.fail(
+      true,
+      "BUG: no admin UI publishes a report (ReviewStep's Publish button is unwired and unused), and publishReport never writes a screening_report_versions row.",
+    );
     await signInAs("admin");
     const draft = await reportRow(DRAFT);
     await page.goto(`/admin/screening-reports/${draft.id}?step=review`);
@@ -178,6 +184,10 @@ test.describe("Issue 21 — Build screening-report admin workflow", () => {
     page,
     signInAs,
   }) => {
+    test.fail(
+      true,
+      "BUG: /admin/screening-reports/[id]/preview renders its own ratio table (no formula column) instead of the public report component.",
+    );
     await signInAs("editor");
     const report = await reportRow(PUBLISHED);
     await page.goto(`/admin/screening-reports/${report.id}/preview`);
@@ -198,6 +208,10 @@ test.describe("Issue 22 — Build public screening-report search", () => {
     page,
     request,
   }) => {
+    test.fail(
+      true,
+      "BUG: getPublicPublishedReport has no status filter, so /screening-report/<draft id> renders the draft (src/lib/reports/actions.ts).",
+    );
     const res = await request.get(`/screening-report/${DRAFT}`);
     expect(res.status(), "draft report URL").toBe(404);
     await page.goto("/screening-report");
@@ -244,6 +258,10 @@ test.describe("Issue 23 — Build public screening-report page", () => {
   test("#23 Report clearly identifies methodology and data period.", async ({
     page,
   }) => {
+    test.fail(
+      true,
+      "BUG: the report page labels the methodology only when slug === 'aaoifi', but the seeded slug is 'aaoifi-aligned', so it shows 'Result differs by methodology'.",
+    );
     await page.goto(REPORT_URL);
     const report = await reportRow(PUBLISHED);
     const [m] =
@@ -296,6 +314,10 @@ test.describe("Issue 24 — Add report save, share, and update requests", () => 
     page,
     inbox,
   }) => {
+    test.fail(
+      true,
+      "BUG: saveReportByEmail writes audit_logs with actor_id 'public' (uuid column) and fails; it also sends no email.",
+    );
     await page.goto(REPORT_URL);
     await expect(page.locator("#p9-lk")).toHaveValue(
       new RegExp(`/screening-report/${PUBLISHED}$`),
@@ -315,6 +337,10 @@ test.describe("Issue 24 — Add report save, share, and update requests", () => 
     page,
     request,
   }) => {
+    test.fail(
+      true,
+      "BUG: submitReportUpdateRequest writes audit_logs with actor_id 'public' (uuid column), so the request fails.",
+    );
     await page.goto(REPORT_URL);
     const form = page.locator("#request-update");
     await form.getByText("A newer filing is available").click();
@@ -337,6 +363,10 @@ test.describe("Issue 24 — Add report save, share, and update requests", () => 
     page,
     signInAs,
   }) => {
+    test.fail(
+      true,
+      "BUG: update requests can't be saved (actor_id 'public' into a uuid column), so the admin list stays empty.",
+    );
     await page.goto(REPORT_URL);
     const form = page.locator("#request-update");
     await form.getByText("Something is missing").click();

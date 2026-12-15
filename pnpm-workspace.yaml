@@ -19,3 +19,9 @@ supportedArchitectures:
     - current
   libc:
     - current
+
+# One pg for the whole workspace. drizzle-orm takes pg as a peer, so two
+# versions (embedded-postgres in apps/web wants ^8.23.1) give two drizzle-orm
+# installs whose types do not match.
+overrides:
+  pg: 8.23.1

@@ -51,7 +51,7 @@ async function main() {
         ${slug}::text, ${name}::text, type, ${JSON.stringify(overrides.countries)}::jsonb, markets,
         asset_types, fees, account_requirements, halal_screening,
         minimum_investment, pros, cons, website_url, disclosure_url,
-        ${String(overrides.isAffiliated ?? false)}::boolean,
+        ${String(overrides.isAffiliated ?? false)}::text::boolean, -- a bare '::boolean' on a text param reads as false
         ${overrides.status}::text,
         ${(reviewedAt ?? new Date()).toISOString()}::timestamptz,
         ${reviewedAt ? "reviewed" : "draft"}::review_status,
@@ -59,7 +59,13 @@ async function main() {
         ${reviewedAt?.toISOString() ?? null}::timestamptz,
         review_window_days
       from providers where slug = ${fromSlug}
-      on conflict (slug) do nothing`;
+      -- Reseeding a reused database resets the fixture to its known state.
+      on conflict (slug) do update set
+        name = excluded.name, countries = excluded.countries,
+        is_affiliated = excluded.is_affiliated, status = excluded.status,
+        last_reviewed_at = excluded.last_reviewed_at,
+        review_status = excluded.review_status,
+        reviewed_by = excluded.reviewed_by, reviewed_at = excluded.reviewed_at`;
   }
 
   // Published, reviewed 200 days ago: must show as stale in admin.
@@ -114,7 +120,9 @@ async function main() {
       result, 'draft', summary_explanation, data_period, business_activity,
       financial_ratios, sources, limitations
     from screening_reports where public_id = 'aapl-aaoifi-2026-10'
-    on conflict (public_id) do nothing`;
+    on conflict (public_id) do update set
+      status = 'draft', sources = excluded.sources,
+      reviewed_by = null, reviewed_at = null, published_at = null`;
 
   console.log("[e2e-db] fixtures ready");
 }

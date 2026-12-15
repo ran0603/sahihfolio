@@ -105,6 +105,10 @@ test.describe("Issue 10 — Build guided intake form", () => {
   test("#10 User can complete the form in under two minutes.", async ({
     page,
   }) => {
+    test.fail(
+      true,
+      "BUG: /find's handleSubmit reads data.output.matches / data.publicId, but /api/find-options returns {resultId, matches:{matches,exclusions}} — it throws and never reaches /results (app/(site)/find/page.tsx).",
+    );
     const started = Date.now();
     await completeFinderWithKeyboard(page, "Malaysia");
     await page.getByRole("button", { name: /Show my options/ }).click();
@@ -116,6 +120,10 @@ test.describe("Issue 10 — Build guided intake form", () => {
     page,
     request,
   }) => {
+    test.fail(
+      true,
+      "BUG: the finder's step error messages are always `hidden` and Continue doesn't validate (app/(site)/find/page.tsx).",
+    );
     // UI: continuing without a country must show an error, not move on.
     await page.goto("/find");
     await page.locator('[data-act="next"]').click();
@@ -140,6 +148,10 @@ test.describe("Issue 10 — Build guided intake form", () => {
   test("#10 Form works on mobile and with keyboard navigation.", async ({
     page,
   }) => {
+    test.fail(
+      true,
+      "BUG: /find's handleSubmit reads data.output.matches / data.publicId, but /api/find-options returns {resultId, matches:{matches,exclusions}} — it throws and never reaches /results (app/(site)/find/page.tsx).",
+    );
     await page.setViewportSize({ width: 375, height: 812 });
     await completeFinderWithKeyboard(page, "Malaysia");
     await expectNoHorizontalOverflow(page);
@@ -338,6 +350,10 @@ test.describe("Issue 14 — Add options-finder analytics", () => {
     analytics,
     inbox,
   }) => {
+    test.fail(
+      true,
+      "BUG: /find's handleSubmit reads data.output.matches / data.publicId, but /api/find-options returns {resultId, matches:{matches,exclusions}} — it throws and never reaches /results (app/(site)/find/page.tsx). finder_completed is never tracked.",
+    );
     await completeFinderWithKeyboard(page, "Malaysia");
     await expectEvent(analytics, "finder_started");
     await page.getByRole("button", { name: /Show my options/ }).click();
@@ -379,6 +395,10 @@ test.describe("Issue 14 — Add options-finder analytics", () => {
     analytics,
     inbox,
   }) => {
+    test.fail(
+      true,
+      "BUG: /find's handleSubmit reads data.output.matches / data.publicId, but /api/find-options returns {resultId, matches:{matches,exclusions}} — it throws and never reaches /results (app/(site)/find/page.tsx).",
+    );
     // Completion rate = finder_completed / finder_started; save rate =
     // email_captured (or result_saved) / result_viewed. All four must fire
     // with the same country so they can be joined in PostHog.
