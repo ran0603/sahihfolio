@@ -51,7 +51,12 @@ export function RequestUpdateForm({ publicId }: { publicId: string }) {
     return (
       <div className="req-f" role="status">
         <p className="fmsg" style={{ color: "inherit" }}>
-          <Check className="ic" size={16} strokeWidth={1.5} aria-hidden="true" />
+          <Check
+            className="ic"
+            size={16}
+            strokeWidth={1.5}
+            aria-hidden="true"
+          />
           Thanks — we received your update request and will review it.
         </p>
         <button

@@ -114,9 +114,20 @@ export default async function AdminScreeningReportsPage() {
           </p>
         ) : (
           <div style={{ overflowX: "auto" }}>
-            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "14px" }}>
+            <table
+              style={{
+                width: "100%",
+                borderCollapse: "collapse",
+                fontSize: "14px",
+              }}
+            >
               <thead>
-                <tr style={{ borderBottom: "1px solid #e5e7eb", textAlign: "left" }}>
+                <tr
+                  style={{
+                    borderBottom: "1px solid #e5e7eb",
+                    textAlign: "left",
+                  }}
+                >
                   <th style={{ padding: "8px 12px" }}>Report</th>
                   <th style={{ padding: "8px 12px" }}>Reason</th>
                   <th style={{ padding: "8px 12px" }}>Note</th>
@@ -132,8 +143,13 @@ export default async function AdminScreeningReportsPage() {
                   const reason = fields?.reason?.after ?? "—";
                   const note = fields?.note?.after ?? "—";
                   return (
-                    <tr key={req.id} style={{ borderBottom: "1px solid #f3f4f6" }}>
-                      <td style={{ padding: "8px 12px", fontFamily: "monospace" }}>
+                    <tr
+                      key={req.id}
+                      style={{ borderBottom: "1px solid #f3f4f6" }}
+                    >
+                      <td
+                        style={{ padding: "8px 12px", fontFamily: "monospace" }}
+                      >
                         {req.publicId}
                       </td>
                       <td style={{ padding: "8px 12px" }}>{reason}</td>

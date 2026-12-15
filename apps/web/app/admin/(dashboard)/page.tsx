@@ -1,3 +1,16 @@
+import {
+  CircleCheck,
+  Clock,
+  Ellipsis,
+  Eye,
+  Inbox,
+  Info,
+  Minus,
+  Plus,
+  Search,
+  TriangleAlert,
+} from "lucide-react";
+
 export default function AdminDashboardPage() {
   return (
     <>
@@ -15,21 +28,12 @@ export default function AdminDashboardPage() {
               className="btn btn-primary btn-sm"
               data-act="new"
             >
-              <svg
-                className="ic "
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
+              <Plus
+                className="ic"
+                size={18}
+                strokeWidth={1.5}
                 aria-hidden="true"
-              >
-                <path d="M5 12h14"></path>
-                <path d="M12 5v14"></path>
-              </svg>{" "}
+              />{" "}
               New report
             </button>
             <button
@@ -51,21 +55,12 @@ export default function AdminDashboardPage() {
           <ul className="att">
             <li className="att-i">
               <span className="att-ic w">
-                <svg
-                  className="ic "
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
+                <Clock
+                  className="ic"
+                  size={20}
+                  strokeWidth={1.5}
                   aria-hidden="true"
-                >
-                  <circle cx="12" cy="12" r="10"></circle>
-                  <path d="M12 6v6l4 2"></path>
-                </svg>
+                />
               </span>
               <div className="att-t">
                 <b>2 published reports need review</b>
@@ -87,22 +82,12 @@ export default function AdminDashboardPage() {
             </li>
             <li className="att-i">
               <span className="att-ic w">
-                <svg
-                  className="ic "
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
+                <TriangleAlert
+                  className="ic"
+                  size={20}
+                  strokeWidth={1.5}
                   aria-hidden="true"
-                >
-                  <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path>
-                  <path d="M12 9v4"></path>
-                  <path d="M12 17h.01"></path>
-                </svg>
+                />
               </span>
               <div className="att-t">
                 <b>2 drafts can’t be published yet</b>
@@ -124,21 +109,12 @@ export default function AdminDashboardPage() {
             </li>
             <li className="att-i">
               <span className="att-ic i">
-                <svg
-                  className="ic "
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
+                <Eye
+                  className="ic"
+                  size={20}
+                  strokeWidth={1.5}
                   aria-hidden="true"
-                >
-                  <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
-                  <circle cx="12" cy="12" r="3"></circle>
-                </svg>
+                />
               </span>
               <div className="att-t">
                 <b>1 report is waiting for sign-off</b>
@@ -157,21 +133,12 @@ export default function AdminDashboardPage() {
             </li>
             <li className="att-i">
               <span className="att-ic i">
-                <svg
-                  className="ic "
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
+                <Inbox
+                  className="ic"
+                  size={20}
+                  strokeWidth={1.5}
                   aria-hidden="true"
-                >
-                  <polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline>
-                  <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path>
-                </svg>
+                />
               </span>
               <div className="att-t">
                 <b>3 new update requests from readers</b>
@@ -266,21 +233,12 @@ export default function AdminDashboardPage() {
           </div>
           <div className="qhead">
             <div className="sbox qsearch">
-              <svg
+              <Search
                 className="ic lead"
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
+                size={20}
+                strokeWidth={1.5}
                 aria-hidden="true"
-              >
-                <circle cx="11" cy="11" r="8"></circle>
-                <path d="m21 21-4.3-4.3"></path>
-              </svg>
+              />
               <input
                 id="m2-q"
                 className="inp qq"
@@ -389,42 +347,23 @@ export default function AdminDashboardPage() {
                 <div className="c-t">
                   <span className="badge b-pos">Published</span>
                   <span className="badge b-warn">
-                    <svg
-                      className="ic "
-                      width="14"
-                      height="14"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.5"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
+                    <TriangleAlert
+                      className="ic"
+                      size={14}
+                      strokeWidth={1.5}
                       aria-hidden="true"
-                    >
-                      <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path>
-                      <path d="M12 9v4"></path>
-                      <path d="M12 17h.01"></path>
-                    </svg>
+                    />
                     Needs review
                   </span>
                 </div>
                 <div className="c-r">
                   <span className="badge b-pos">
-                    <svg
-                      className="ic "
-                      width="14"
-                      height="14"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.5"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
+                    <CircleCheck
+                      className="ic"
+                      size={14}
+                      strokeWidth={1.5}
                       aria-hidden="true"
-                    >
-                      <circle cx="12" cy="12" r="10"></circle>
-                      <path d="m9 12 2 2 4-4"></path>
-                    </svg>
+                    />
                     Meets selected criteria
                   </span>
                 </div>
@@ -450,22 +389,12 @@ export default function AdminDashboardPage() {
                     data-act="tray"
                     data-id="r5"
                   >
-                    <svg
-                      className="ic "
-                      width="20"
-                      height="20"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.5"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
+                    <Ellipsis
+                      className="ic"
+                      size={20}
+                      strokeWidth={1.5}
                       aria-hidden="true"
-                    >
-                      <circle cx="12" cy="12" r="1"></circle>
-                      <circle cx="19" cy="12" r="1"></circle>
-                      <circle cx="5" cy="12" r="1"></circle>
-                    </svg>
+                    />
                   </button>
                 </div>
               </div>
@@ -482,42 +411,23 @@ export default function AdminDashboardPage() {
                 <div className="c-t">
                   <span className="badge b-pos">Published</span>
                   <span className="badge b-warn">
-                    <svg
-                      className="ic "
-                      width="14"
-                      height="14"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.5"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
+                    <TriangleAlert
+                      className="ic"
+                      size={14}
+                      strokeWidth={1.5}
                       aria-hidden="true"
-                    >
-                      <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path>
-                      <path d="M12 9v4"></path>
-                      <path d="M12 17h.01"></path>
-                    </svg>
+                    />
                     Needs review
                   </span>
                 </div>
                 <div className="c-r">
                   <span className="badge b-pos">
-                    <svg
-                      className="ic "
-                      width="14"
-                      height="14"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.5"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
+                    <CircleCheck
+                      className="ic"
+                      size={14}
+                      strokeWidth={1.5}
                       aria-hidden="true"
-                    >
-                      <circle cx="12" cy="12" r="10"></circle>
-                      <path d="m9 12 2 2 4-4"></path>
-                    </svg>
+                    />
                     Meets selected criteria
                   </span>
                 </div>
@@ -543,22 +453,12 @@ export default function AdminDashboardPage() {
                     data-act="tray"
                     data-id="r9"
                   >
-                    <svg
-                      className="ic "
-                      width="20"
-                      height="20"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.5"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
+                    <Ellipsis
+                      className="ic"
+                      size={20}
+                      strokeWidth={1.5}
                       aria-hidden="true"
-                    >
-                      <circle cx="12" cy="12" r="1"></circle>
-                      <circle cx="19" cy="12" r="1"></circle>
-                      <circle cx="5" cy="12" r="1"></circle>
-                    </svg>
+                    />
                   </button>
                 </div>
               </div>
@@ -601,22 +501,12 @@ export default function AdminDashboardPage() {
                     data-act="tray"
                     data-id="r7"
                   >
-                    <svg
-                      className="ic "
-                      width="20"
-                      height="20"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.5"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
+                    <Ellipsis
+                      className="ic"
+                      size={20}
+                      strokeWidth={1.5}
                       aria-hidden="true"
-                    >
-                      <circle cx="12" cy="12" r="1"></circle>
-                      <circle cx="19" cy="12" r="1"></circle>
-                      <circle cx="5" cy="12" r="1"></circle>
-                    </svg>
+                    />
                   </button>
                 </div>
               </div>
@@ -659,22 +549,12 @@ export default function AdminDashboardPage() {
                     data-act="tray"
                     data-id="r8"
                   >
-                    <svg
-                      className="ic "
-                      width="20"
-                      height="20"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.5"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
+                    <Ellipsis
+                      className="ic"
+                      size={20}
+                      strokeWidth={1.5}
                       aria-hidden="true"
-                    >
-                      <circle cx="12" cy="12" r="1"></circle>
-                      <circle cx="19" cy="12" r="1"></circle>
-                      <circle cx="5" cy="12" r="1"></circle>
-                    </svg>
+                    />
                   </button>
                 </div>
               </div>
@@ -693,21 +573,12 @@ export default function AdminDashboardPage() {
                 </div>
                 <div className="c-r">
                   <span className="badge b-mist">
-                    <svg
-                      className="ic "
-                      width="14"
-                      height="14"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.5"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
+                    <Clock
+                      className="ic"
+                      size={14}
+                      strokeWidth={1.5}
                       aria-hidden="true"
-                    >
-                      <circle cx="12" cy="12" r="10"></circle>
-                      <path d="M12 6v6l4 2"></path>
-                    </svg>
+                    />
                     Under review
                   </span>
                 </div>
@@ -733,22 +604,12 @@ export default function AdminDashboardPage() {
                     data-act="tray"
                     data-id="r6"
                   >
-                    <svg
-                      className="ic "
-                      width="20"
-                      height="20"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.5"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
+                    <Ellipsis
+                      className="ic"
+                      size={20}
+                      strokeWidth={1.5}
                       aria-hidden="true"
-                    >
-                      <circle cx="12" cy="12" r="1"></circle>
-                      <circle cx="19" cy="12" r="1"></circle>
-                      <circle cx="5" cy="12" r="1"></circle>
-                    </svg>
+                    />
                   </button>
                 </div>
               </div>
@@ -767,22 +628,12 @@ export default function AdminDashboardPage() {
                 </div>
                 <div className="c-r">
                   <span className="badge b-sand">
-                    <svg
-                      className="ic "
-                      width="14"
-                      height="14"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.5"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
+                    <Info
+                      className="ic"
+                      size={14}
+                      strokeWidth={1.5}
                       aria-hidden="true"
-                    >
-                      <circle cx="12" cy="12" r="10"></circle>
-                      <path d="M12 16v-4"></path>
-                      <path d="M12 8h.01"></path>
-                    </svg>
+                    />
                     Varies by methodology
                   </span>
                 </div>
@@ -808,22 +659,12 @@ export default function AdminDashboardPage() {
                     data-act="tray"
                     data-id="r4"
                   >
-                    <svg
-                      className="ic "
-                      width="20"
-                      height="20"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.5"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
+                    <Ellipsis
+                      className="ic"
+                      size={20}
+                      strokeWidth={1.5}
                       aria-hidden="true"
-                    >
-                      <circle cx="12" cy="12" r="1"></circle>
-                      <circle cx="19" cy="12" r="1"></circle>
-                      <circle cx="5" cy="12" r="1"></circle>
-                    </svg>
+                    />
                   </button>
                 </div>
               </div>
@@ -842,22 +683,12 @@ export default function AdminDashboardPage() {
                 </div>
                 <div className="c-r">
                   <span className="badge b-warn">
-                    <svg
-                      className="ic "
-                      width="14"
-                      height="14"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.5"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
+                    <TriangleAlert
+                      className="ic"
+                      size={14}
+                      strokeWidth={1.5}
                       aria-hidden="true"
-                    >
-                      <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path>
-                      <path d="M12 9v4"></path>
-                      <path d="M12 17h.01"></path>
-                    </svg>
+                    />
                     Does not meet selected criteria
                   </span>
                 </div>
@@ -883,22 +714,12 @@ export default function AdminDashboardPage() {
                     data-act="tray"
                     data-id="r3"
                   >
-                    <svg
-                      className="ic "
-                      width="20"
-                      height="20"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.5"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
+                    <Ellipsis
+                      className="ic"
+                      size={20}
+                      strokeWidth={1.5}
                       aria-hidden="true"
-                    >
-                      <circle cx="12" cy="12" r="1"></circle>
-                      <circle cx="19" cy="12" r="1"></circle>
-                      <circle cx="5" cy="12" r="1"></circle>
-                    </svg>
+                    />
                   </button>
                 </div>
               </div>
@@ -917,21 +738,12 @@ export default function AdminDashboardPage() {
                 </div>
                 <div className="c-r">
                   <span className="badge b-pos">
-                    <svg
-                      className="ic "
-                      width="14"
-                      height="14"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.5"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
+                    <CircleCheck
+                      className="ic"
+                      size={14}
+                      strokeWidth={1.5}
                       aria-hidden="true"
-                    >
-                      <circle cx="12" cy="12" r="10"></circle>
-                      <path d="m9 12 2 2 4-4"></path>
-                    </svg>
+                    />
                     Meets selected criteria
                   </span>
                 </div>
@@ -957,22 +769,12 @@ export default function AdminDashboardPage() {
                     data-act="tray"
                     data-id="r2"
                   >
-                    <svg
-                      className="ic "
-                      width="20"
-                      height="20"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.5"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
+                    <Ellipsis
+                      className="ic"
+                      size={20}
+                      strokeWidth={1.5}
                       aria-hidden="true"
-                    >
-                      <circle cx="12" cy="12" r="1"></circle>
-                      <circle cx="19" cy="12" r="1"></circle>
-                      <circle cx="5" cy="12" r="1"></circle>
-                    </svg>
+                    />
                   </button>
                 </div>
               </div>
@@ -991,21 +793,12 @@ export default function AdminDashboardPage() {
                 </div>
                 <div className="c-r">
                   <span className="badge b-pos">
-                    <svg
-                      className="ic "
-                      width="14"
-                      height="14"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.5"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
+                    <CircleCheck
+                      className="ic"
+                      size={14}
+                      strokeWidth={1.5}
                       aria-hidden="true"
-                    >
-                      <circle cx="12" cy="12" r="10"></circle>
-                      <path d="m9 12 2 2 4-4"></path>
-                    </svg>
+                    />
                     Meets selected criteria
                   </span>
                 </div>
@@ -1031,22 +824,12 @@ export default function AdminDashboardPage() {
                     data-act="tray"
                     data-id="r1"
                   >
-                    <svg
-                      className="ic "
-                      width="20"
-                      height="20"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.5"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
+                    <Ellipsis
+                      className="ic"
+                      size={20}
+                      strokeWidth={1.5}
                       aria-hidden="true"
-                    >
-                      <circle cx="12" cy="12" r="1"></circle>
-                      <circle cx="19" cy="12" r="1"></circle>
-                      <circle cx="5" cy="12" r="1"></circle>
-                    </svg>
+                    />
                   </button>
                 </div>
               </div>
@@ -1065,20 +848,7 @@ export default function AdminDashboardPage() {
                 </div>
                 <div className="c-r">
                   <span className="badge b-mist">
-                    <svg
-                      className="ic "
-                      width="14"
-                      height="14"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.5"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M5 12h14"></path>
-                    </svg>
+                    <Minus className="ic" size={14} strokeWidth={1.5} aria-hidden="true" />
                     Archived
                   </span>
                 </div>
@@ -1104,22 +874,12 @@ export default function AdminDashboardPage() {
                     data-act="tray"
                     data-id="r10"
                   >
-                    <svg
-                      className="ic "
-                      width="20"
-                      height="20"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.5"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
+                    <Ellipsis
+                      className="ic"
+                      size={20}
+                      strokeWidth={1.5}
                       aria-hidden="true"
-                    >
-                      <circle cx="12" cy="12" r="1"></circle>
-                      <circle cx="19" cy="12" r="1"></circle>
-                      <circle cx="5" cy="12" r="1"></circle>
-                    </svg>
+                    />
                   </button>
                 </div>
               </div>

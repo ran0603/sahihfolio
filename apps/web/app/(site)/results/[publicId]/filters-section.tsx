@@ -117,15 +117,15 @@ export default function FiltersSection({
     const data = await response.json();
 
     track("result_saved", {
-      public_id: data.publicId,
+      public_id: data.resultId,
       country_code: data.country.code,
       product_interest: selectedProductInterest,
-      result_count: data.output.matches.length,
+      result_count: data.matches.length,
       data_version: data.dataVersion,
       save_method: "email",
     });
 
-    redirect(`/results/${data.publicId}`);
+    redirect(`/results/${data.resultId}`);
   };
 
   return (

@@ -162,11 +162,10 @@ function FinderContent() {
       track("finder_completed", {
         country_code: selectedCountry,
         product_interest: selectedProductInterest,
-        result_count: data.output.matches.length,
-        data_version: data.dataVersion,
+        result_count: data.matches.length,
       });
 
-      router.push(`/results/${data.publicId}`);
+      router.push(`/results/${data.resultId}`);
     } else {
       setCurrentStep(currentStep + 1);
     }
@@ -910,7 +909,7 @@ function FinderContent() {
                   <span>
                     No email needed to see your results. We never ask for ID,
                     bank or brokerage details.{" "}
-                    <Link href="#">How we source data</Link>
+                    <Link href="/methodology">How we source data</Link>
                   </span>
                 </p>
               </div>

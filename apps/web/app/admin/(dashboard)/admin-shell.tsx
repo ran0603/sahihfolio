@@ -291,7 +291,12 @@ export default function AdminShell({
           </div>
         </aside>
         <div className="scroll">
-          <main id="main-content" tabIndex={-1} className="adm-main" data-view="">
+          <main
+            id="main-content"
+            tabIndex={-1}
+            className="adm-main"
+            data-view=""
+          >
             {children}
           </main>
         </div>

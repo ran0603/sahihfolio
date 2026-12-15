@@ -93,7 +93,7 @@ export default async function ScreeningReportByIdPage({
   const { publicId } = await params;
 
   const report = await getPublicPublishedReport(publicId);
-  const versions = await getPublicReportVersions(report.id);;
+  const versions = await getPublicReportVersions(report.id);
   const publicReport = toPublicReport(
     report,
     report.security,
@@ -328,15 +328,15 @@ export default async function ScreeningReportByIdPage({
                 </div>
                 {publicReport.businessActivity.nonPermissibleActivities.length >
                   0 && (
-                    <div>
-                      <dt>Identified activities: </dt>
-                      <dd>
-                        {publicReport.businessActivity.nonPermissibleActivities.join(
-                          "; ",
-                        )}
-                      </dd>
-                    </div>
-                  )}
+                  <div>
+                    <dt>Identified activities: </dt>
+                    <dd>
+                      {publicReport.businessActivity.nonPermissibleActivities.join(
+                        "; ",
+                      )}
+                    </dd>
+                  </div>
+                )}
               </dl>
             </div>
             {publicReport.businessActivity.notes && (
@@ -387,17 +387,24 @@ export default async function ScreeningReportByIdPage({
                       <td className="n">{ratio.value}%</td>
                       <td className="n"> ≤ {ratio.threshold}%</td>
                       <td>
-                        <span className={`badge ${ratio.passes ? "b-pos" : "b-warn"}`}>
-                          {ratio.passes ?
+                        <span
+                          className={`badge ${ratio.passes ? "b-pos" : "b-warn"}`}
+                        >
+                          {ratio.passes ? (
                             <CircleCheck
                               className="ic"
                               size={14}
                               strokeWidth={1.5}
                               aria-hidden="true"
-                            /> : <TriangleAlert className="ic"
+                            />
+                          ) : (
+                            <TriangleAlert
+                              className="ic"
                               size={14}
                               strokeWidth={1.5}
-                              aria-hidden="true" />}
+                              aria-hidden="true"
+                            />
+                          )}
                           {ratio.passes ? "Pass" : "Does not meet"}
                         </span>
                       </td>
@@ -426,9 +433,13 @@ export default async function ScreeningReportByIdPage({
                       <dt>Total revenue</dt>
                       <dd>USD 41,200 million</dd>
                       <dt>Value</dt>
-                      <dd>{ratio.value} {ratio.unit}</dd>
+                      <dd>
+                        {ratio.value} {ratio.unit}
+                      </dd>
                       <dt>Threshold</dt>
-                      <dd>≤ {ratio.threshold} {ratio.unit}</dd>
+                      <dd>
+                        ≤ {ratio.threshold} {ratio.unit}
+                      </dd>
                       <dt>Passes</dt>
                       <dd>{ratio.passes ? "Pass" : "Does not meet"}</dd>
                     </dl>
@@ -488,9 +499,11 @@ export default async function ScreeningReportByIdPage({
             <h2>Limitations</h2>
             <p className="lim-h">ALWAYS TRUE</p>
             <ul className="lim">
-              {publicReport.limitations.map((limitation: string, idx: number) => (
-                <li key={"limitations_" + idx}>{limitation}</li>
-              ))}
+              {publicReport.limitations.map(
+                (limitation: string, idx: number) => (
+                  <li key={"limitations_" + idx}>{limitation}</li>
+                ),
+              )}
             </ul>
           </section>
           <section id="request-update" data-m="request" className="card2 req">
@@ -636,7 +649,7 @@ export default async function ScreeningReportByIdPage({
                     versions.map((v) => {
                       const summary =
                         typeof v.snapshot?.editorialNotes === "string" &&
-                          v.snapshot.editorialNotes.trim().length > 0
+                        v.snapshot.editorialNotes.trim().length > 0
                           ? v.snapshot.editorialNotes.trim()
                           : v.version === 1
                             ? "First published"
@@ -654,8 +667,8 @@ export default async function ScreeningReportByIdPage({
                     <li>
                       <b>v{publicReport.version}</b>
                       <span>
-                        {getDateString(report.publishedAt ?? report.updatedAt)} · First
-                        published
+                        {getDateString(report.publishedAt ?? report.updatedAt)}{" "}
+                        · First published
                       </span>
                     </li>
                   )}

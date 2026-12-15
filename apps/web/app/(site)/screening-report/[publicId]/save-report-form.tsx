@@ -45,7 +45,12 @@ export function SaveReportForm({
     return (
       <div className="save-form" role="status">
         <p className="fmsg" style={{ color: "inherit" }}>
-          <Check className="ic" size={16} strokeWidth={1.5} aria-hidden="true" />
+          <Check
+            className="ic"
+            size={16}
+            strokeWidth={1.5}
+            aria-hidden="true"
+          />
           We’ve sent a link to {email.trim()}.
         </p>
         <button

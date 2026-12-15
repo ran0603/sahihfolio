@@ -76,13 +76,13 @@ Copy `.env.example` to `.env` and fill in your local values:
 cp .env.example .env
 ```
 
-| Variable              | Description                                     |
-| --------------------- | ----------------------------------------------- |
-| `DATABASE_URL`        | PostgreSQL connection string                    |
+| Variable              | Description                                       |
+| --------------------- | ------------------------------------------------- |
+| `DATABASE_URL`        | PostgreSQL connection string                      |
 | `NEXT_PUBLIC_APP_URL` | Base URL of the web app (`http://localhost:3000`) |
-| `RESEND_API_KEY`      | Resend API key for transactional emails         |
-| `EMAIL_FROM`          | Sender address for outgoing emails              |
-| `ADMIN_EMAIL`         | Admin email address for notifications/access    |
+| `RESEND_API_KEY`      | Resend API key for transactional emails           |
+| `EMAIL_FROM`          | Sender address for outgoing emails                |
+| `ADMIN_EMAIL`         | Admin email address for notifications/access      |
 
 ### Database Setup & Seeding
 
@@ -113,18 +113,18 @@ The web application will be running at [http://localhost:3000](http://localhost:
 
 ## Available Scripts
 
-| Command                  | Purpose                                            |
-| ------------------------ | -------------------------------------------------- |
-| `pnpm dev`               | Run all apps and packages in dev mode              |
-| `pnpm build`             | Build all apps and packages for production         |
-| `pnpm lint`              | Lint workspace source code with ESLint             |
-| `pnpm typecheck`         | Run TypeScript type checks across the monorepo     |
-| `pnpm test`              | Run automated test suites                          |
+| Command                  | Purpose                                                                         |
+| ------------------------ | ------------------------------------------------------------------------------- |
+| `pnpm dev`               | Run all apps and packages in dev mode                                           |
+| `pnpm build`             | Build all apps and packages for production                                      |
+| `pnpm lint`              | Lint workspace source code with ESLint                                          |
+| `pnpm typecheck`         | Run TypeScript type checks across the monorepo                                  |
+| `pnpm test`              | Run automated test suites                                                       |
 | `pnpm test:e2e`          | Run the end-to-end acceptance suite ([details](./apps/web/tests/e2e/README.md)) |
-| `pnpm format`            | Format code across the repo with Prettier          |
-| `pnpm db:migrate`        | Apply pending database migrations                  |
-| `pnpm db:seed`           | Seed initial countries and screening reports       |
-| `pnpm db:seed:providers` | Seed initial providers                             |
+| `pnpm format`            | Format code across the repo with Prettier                                       |
+| `pnpm db:migrate`        | Apply pending database migrations                                               |
+| `pnpm db:seed`           | Seed initial countries and screening reports                                    |
+| `pnpm db:seed:providers` | Seed initial providers                                                          |
 
 ---
 
