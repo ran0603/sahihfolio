@@ -64,6 +64,13 @@
       "when": 1796924665535,
       "tag": "0008_overconfident_tarot",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797410323550,
+      "tag": "0009_clear_outlaw_kid",
+      "breakpoints": true
     }
   ]
 }

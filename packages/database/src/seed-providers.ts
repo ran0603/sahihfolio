@@ -1,9 +1,9 @@
 import "dotenv/config";
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 
-import { providers } from "./schema";
+import { providers, sources } from "./schema";
 
 const client = postgres(process.env.DATABASE_URL!);
 const db = drizzle(client);
@@ -3629,12 +3629,97 @@ const providerSeed: NewProvider[] = [
   },
 ];
 
+type SourceInput = {
+  id?: string;
+  label: string;
+  url: string;
+  sourceType:
+  | "official"
+  | "regulator"
+  | "provider"
+  | "news"
+  | "research"
+  | "other";
+  retrievedAt: Date;
+  confidence: "high" | "medium" | "low";
+};
+
+const sourceCache = new Map<string, SourceInput & { id: string }>();
+
+async function ensureSource(def: SourceInput): Promise<SourceInput & { id: string }> {
+  const cached = sourceCache.get(def.url);
+  if (cached) return { ...cached, confidence: def.confidence };
+
+  const [existing] = await db
+    .select()
+    .from(sources)
+    .where(eq(sources.url, def.url))
+    .limit(1);
+
+  const row =
+    existing ??
+    (
+      await db
+        .insert(sources)
+        .values({
+          label: def.label,
+          url: def.url,
+          sourceType: def.sourceType,
+          retrievedAt: def.retrievedAt,
+        })
+        .returning()
+    )[0];
+
+  const resolved = {
+    id: row.id,
+    label: row.label,
+    url: row.url,
+    sourceType: (row.sourceType ?? def.sourceType) as SourceInput["sourceType"],
+    retrievedAt: def.retrievedAt,
+    confidence: def.confidence,
+  };
+  sourceCache.set(def.url, resolved);
+  return resolved;
+}
+
+async function resolveProviderSources(p: NewProvider): Promise<NewProvider> {
+  const resolveList = async <T extends { source: SourceInput }>(
+    items?: T[] | null,
+  ): Promise<T[] | undefined> => {
+    if (!items) return undefined;
+    return Promise.all(
+      items.map(async (item) => ({
+        ...item,
+        source: await ensureSource(item.source),
+      })),
+    );
+  };
+
+  return {
+    ...p,
+    markets: await resolveList(p.markets as Array<{ source: SourceInput }> | undefined) as NewProvider["markets"],
+    assetTypes: await resolveList(p.assetTypes as Array<{ source: SourceInput }> | undefined) as NewProvider["assetTypes"],
+    fees: await resolveList(p.fees as Array<{ source: SourceInput }> | undefined) as NewProvider["fees"],
+    accountRequirements: await resolveList(p.accountRequirements as Array<{ source: SourceInput }> | undefined) as NewProvider["accountRequirements"],
+    halalScreening: p.halalScreening
+      ? {
+        ...p.halalScreening,
+        source: await ensureSource(p.halalScreening.source as SourceInput),
+      }
+      : p.halalScreening,
+    minimumInvestment: p.minimumInvestment,
+  };
+}
+
 async function seedProviders() {
   console.log(`Seeding ${providerSeed.length} providers...`);
+  const resolvedProviders = await Promise.all(
+    providerSeed.map((p) => resolveProviderSources(p)),
+  );
 
   const inserted = await db
     .insert(providers)
-    .values(providerSeed)
+    .values(resolvedProviders)
     .onConflictDoUpdate({
       target: providers.slug,
       set: {
