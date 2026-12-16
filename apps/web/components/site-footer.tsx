@@ -97,7 +97,7 @@ export function SiteFooter() {
             <Link href="#">Contact</Link>
           </div>
         </div>
-        <div className="disc">
+        <div className="disc-home">
           <b>Disclaimer.</b> Sahihfolio provides general educational
           information. It does not provide personalised investment, tax, legal,
           accounting, or Shariah advice. Verify details directly with each
