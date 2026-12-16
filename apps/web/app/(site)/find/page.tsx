@@ -27,7 +27,8 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { AMOUNTS, COUNTRIES, PREFERENCES } from "@/lib/finder/constants";
+import { AMOUNTS, PREFERENCES } from "@/lib/finder/constants";
+import { useCountries } from "@/lib/finder/use-countries";
 import { track } from "@/lib/analytics";
 
 const INVESTOR_TYPES: Record<
@@ -52,48 +53,48 @@ const INVESTOR_TYPES: Record<
 };
 
 const INTERESTS: Record<string, { n: string; a: string; i: React.ReactNode }> =
-  {
-    stocks: {
-      n: "Stocks",
-      a: "Buy individual company shares through a broker.",
-      i: <TrendingUp className="ic h-[22px] w-[22px]" />,
-    },
-    etfs: {
-      n: "ETFs",
-      a: "Hold a basket of securities in a single fund.",
-      i: <Layers className="ic h-[22px] w-[22px]" />,
-    },
-    real_estate: {
-      n: "Real Estate",
-      a: "Invest in physical real estate or real estate-related products",
-      i: <Building className="ic h-[22px] w-[22px]" />,
-    },
-    sukuk: {
-      n: "Sukuk",
-      a: "Invest in Islamic bonds or Islamic finance products",
-      i: <GraphStar className="ic h-[22px] w-[22px]" />,
-    },
-    gold: {
-      n: "Gold",
-      a: "Invest in physical gold or gold-related products",
-      i: <Scale className="ic h-[22px] w-[22px]" />,
-    },
-    crypto: {
-      n: "Cryptocurrency",
-      a: "Invest in digital currencies or crypto-related products",
-      i: <Bitcoin className="ic h-[22px] w-[22px]" />,
-    },
-    mutual_funds: {
-      n: "Mutual funds",
-      a: "Invest in a basket of securities managed by fund managers.",
-      i: <Banknote className="ic h-[22px] w-[22px]" />,
-    },
-    unsure: {
-      n: "Not sure yet",
-      a: "We'll show every route available in your country.",
-      i: <CircleQuestionMark className="ic h-[22px] w-[22px]" />,
-    },
-  };
+{
+  stocks: {
+    n: "Stocks",
+    a: "Buy individual company shares through a broker.",
+    i: <TrendingUp className="ic h-[22px] w-[22px]" />,
+  },
+  etfs: {
+    n: "ETFs",
+    a: "Hold a basket of securities in a single fund.",
+    i: <Layers className="ic h-[22px] w-[22px]" />,
+  },
+  real_estate: {
+    n: "Real Estate",
+    a: "Invest in physical real estate or real estate-related products",
+    i: <Building className="ic h-[22px] w-[22px]" />,
+  },
+  sukuk: {
+    n: "Sukuk",
+    a: "Invest in Islamic bonds or Islamic finance products",
+    i: <GraphStar className="ic h-[22px] w-[22px]" />,
+  },
+  gold: {
+    n: "Gold",
+    a: "Invest in physical gold or gold-related products",
+    i: <Scale className="ic h-[22px] w-[22px]" />,
+  },
+  crypto: {
+    n: "Cryptocurrency",
+    a: "Invest in digital currencies or crypto-related products",
+    i: <Bitcoin className="ic h-[22px] w-[22px]" />,
+  },
+  mutual_funds: {
+    n: "Mutual funds",
+    a: "Invest in a basket of securities managed by fund managers.",
+    i: <Banknote className="ic h-[22px] w-[22px]" />,
+  },
+  unsure: {
+    n: "Not sure yet",
+    a: "We'll show every route available in your country.",
+    i: <CircleQuestionMark className="ic h-[22px] w-[22px]" />,
+  },
+};
 
 function FinderContent() {
   const router = useRouter();
@@ -102,6 +103,11 @@ function FinderContent() {
 
   const [currentStep, setCurrentStep] = useState<number>(1);
   const [selectedCountry, setSelectedCountry] = useState<string>(country || "");
+  const {
+    countries: COUNTRIES,
+    loading: countriesLoading,
+    error: countriesError,
+  } = useCountries();
   const [selectedInvestorType, setSelectedInvestorType] = useState<string>("");
   const [selectedProductInterest, setSelectedProductInterest] =
     useState<string>("");
@@ -202,7 +208,7 @@ function FinderContent() {
                   <span className="stx">
                     <b>Country</b>
                     <small>
-                      {selectedCountry
+                      {selectedCountry && COUNTRIES[selectedCountry]
                         ? `${COUNTRIES[selectedCountry].n} • ${COUNTRIES[selectedCountry].c} `
                         : "Not answered yet"}
                     </small>
@@ -289,13 +295,13 @@ function FinderContent() {
                     <small>
                       {selectedStartingAmount && selectedMonthlyContribution
                         ? AMOUNTS[COUNTRIES[selectedCountry]?.c]?.s[
-                            Number(selectedStartingAmount)
-                          ] +
-                          " to start • " +
-                          AMOUNTS[COUNTRIES[selectedCountry]?.c]?.r[
-                            Number(selectedMonthlyContribution)
-                          ] +
-                          " monthly"
+                        Number(selectedStartingAmount)
+                        ] +
+                        " to start • " +
+                        AMOUNTS[COUNTRIES[selectedCountry]?.c]?.r[
+                        Number(selectedMonthlyContribution)
+                        ] +
+                        " monthly"
                         : "Not set"}
                     </small>
                   </span>
@@ -326,8 +332,8 @@ function FinderContent() {
                     <small>
                       {selectedPreferences.length > 0
                         ? selectedPreferences
-                            .map((preference) => PREFERENCES[preference].n)
-                            .join(" • ")
+                          .map((preference) => PREFERENCES[preference].n)
+                          .join(" • ")
                         : "Not set"}
                     </small>
                   </span>
@@ -487,12 +493,16 @@ function FinderContent() {
                             {country.n}
                           </option>
                         ))}
-                        <option value="__loading" disabled>
-                          Loading countries…
-                        </option>
-                        <option value="__error" disabled>
-                          Couldn&apos;t load countries
-                        </option>
+                        {countriesLoading && (
+                          <option value="__loading" disabled>
+                            Loading countries…
+                          </option>
+                        )}
+                        {countriesError && (
+                          <option value="__error" disabled>
+                            Couldn&apos;t load countries
+                          </option>
+                        )}
                       </select>
                       <ChevronDown className="ic h-[20px] w-[20px]" />
                     </div>
@@ -515,6 +525,7 @@ function FinderContent() {
                       )}
                       {selectedCountry &&
                         selectedCountry !== "XX" &&
+                        COUNTRIES[selectedCountry] &&
                         COUNTRIES[selectedCountry].days <= 180 && (
                           <p className="fmsg ok" data-c="ok">
                             <CircleCheck className="ic h-[16px] w-[16px]" />
@@ -538,6 +549,7 @@ function FinderContent() {
                           </p>
                         )}
                       {selectedCountry &&
+                        COUNTRIES[selectedCountry] &&
                         COUNTRIES[selectedCountry].days > 180 && (
                           <div style={{ marginTop: 14 }} data-c="stale">
                             <div className="alert a-warning flat" role="status">

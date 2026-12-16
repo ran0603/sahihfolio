@@ -17,6 +17,7 @@ import {
 import Link from "next/link";
 import "./home.css";
 import { useState } from "react";
+import { useCountries } from "@/lib/finder/use-countries";
 
 const stepItems = [
   {
@@ -90,20 +91,13 @@ const researchItems = [
   },
 ];
 
-const COUNTRIES: Record<
-  string,
-  { n: string; c: string; k: number; days: number; rev: string }
-> = {
-  MY: { n: "Malaysia", c: "MYR", k: 4, days: 14, rev: "1 Oct 2026" },
-  ID: { n: "Indonesia", c: "IDR", k: 3, days: 112, rev: "25 Jun 2026" },
-  SG: { n: "Singapore", c: "SGD", k: 3, days: 14, rev: "1 Oct 2026" },
-  GB: { n: "United Kingdom", c: "GBP", k: 5, days: 14, rev: "1 Oct 2026" },
-  US: { n: "United States", c: "USD", k: 6, days: 14, rev: "1 Oct 2026" },
-  XX: { n: "Another country", c: "N/A", k: 0, days: 14, rev: "1 Oct 2026" },
-};
-
 export default function HomePage() {
   const [selectedCountry, setSelectedCountry] = useState<string>("");
+  const {
+    countries: COUNTRIES,
+    loading: countriesLoading,
+    error: countriesError,
+  } = useCountries();
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
   const gotoFindPage = () => {
@@ -146,12 +140,16 @@ export default function HomePage() {
                       {country.n}
                     </option>
                   ))}
-                  <option value="__loading" disabled>
-                    Loading countries…
-                  </option>
-                  <option value="__error" disabled>
-                    Couldn&apos;t load countries
-                  </option>
+                  {countriesLoading && (
+                    <option value="__loading" disabled>
+                      Loading countries…
+                    </option>
+                  )}
+                  {countriesError && (
+                    <option value="__error" disabled>
+                      Couldn&apos;t load countries
+                    </option>
+                  )}
                 </select>
                 <ChevronDown className="ic h-[20px] w-[20px]" />
               </div>
@@ -168,7 +166,9 @@ export default function HomePage() {
                     Select your country to continue.
                   </p>
                 )}
-                {selectedCountry && selectedCountry !== "XX" && (
+                {selectedCountry &&
+                  selectedCountry !== "XX" &&
+                  COUNTRIES[selectedCountry] && (
                   <p className="fmsg ok" data-s="selected">
                     <CircleCheck className="ic h-[16px] w-[16px]" />
                     <span>

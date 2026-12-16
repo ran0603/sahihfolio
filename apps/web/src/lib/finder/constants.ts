@@ -1,15 +1,3 @@
-export const COUNTRIES: Record<
-  string,
-  { n: string; c: string; k: number; days: number; rev: string }
-> = {
-  MY: { n: "Malaysia", c: "MYR", k: 4, days: 14, rev: "1 Oct 2026" },
-  ID: { n: "Indonesia", c: "IDR", k: 3, days: 112, rev: "25 Jun 2026" },
-  SG: { n: "Singapore", c: "SGD", k: 3, days: 14, rev: "1 Oct 2026" },
-  GB: { n: "United Kingdom", c: "GBP", k: 5, days: 14, rev: "1 Oct 2026" },
-  US: { n: "United States", c: "USD", k: 6, days: 14, rev: "1 Oct 2026" },
-  XX: { n: "Another country", c: "N/A", k: 0, days: 14, rev: "1 Oct 2026" },
-};
-
 export const AMOUNTS: Record<string, { s: string[]; r: string[] }> = {
   MYR: {
     s: [

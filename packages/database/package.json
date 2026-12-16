@@ -16,7 +16,8 @@
     "db:migrate": "drizzle-kit migrate --config ./drizzle.config.ts",
     "db:push": "drizzle-kit push",
     "db:seed": "tsx src/seed.ts",
-    "db:seed:providers": "tsx src/seed-providers.ts"
+    "db:seed:providers": "tsx src/seed-providers.ts",
+    "db:seed:countries": "tsx src/seed-countries.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",
